@@ -1,0 +1,14 @@
+{
+ "called_strains": 6961,
+ "tested_strains": 6486,
+ "always_train_strains": 475,
+ "seeds": [
+  42,
+  123,
+  456,
+  789,
+  1011
+ ],
+ "note": "the pre-registration states 6,487 tested strains, which is 6,962 minus the 475 without a sequence type; it does not subtract the one strain excluded by P1, so the number realised here is one lower",
+ "balancing": "sequence types are walked in the order the seed shuffles them and each is added to the smallest fold so far. Ordering them largest first instead, which is the usual way to balance greedily, packs the folds to within a few strains of each other but leaves the five repeats 82 percent identical, because the sizes decide almost everything and the seed only breaks ties. Repeats that agree that closely carry no information beyond one partition, so the shuffled order is kept and the wider spread in fold sizes is the price"
+}
