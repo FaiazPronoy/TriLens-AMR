@@ -1,0 +1,14 @@
+{
+ "determinant_dir": "results/determinant_matrix",
+ "block": "acquired",
+ "drugs": [
+  "CTX",
+  "CAZ",
+  "GEN"
+ ],
+ "per_run_mean": {
+  "legacy": 0.740116715264822
+ },
+ "mean_over_runs": 0.740116715264822,
+ "sd_over_runs": 0.0
+}
