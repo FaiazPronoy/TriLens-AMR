@@ -1,0 +1,8 @@
+drug,n_labelled,resistant,blind,blind_share,blind_rare,blind_rare_share,no_rule_symbol,no_rule_share,top_blind_symbols
+AMP,3971,1863,8,0.0043,18,0.0097,108,0.058,"{""blaCARB-2"": 3, ""blaTEM-57"": 1, ""blaTEM-19"": 1, ""blaCTX-M-19"": 1, ""blaKPC-2"": 1, ""blaCTX-M-189"": 1}"
+CIP,3781,731,0,0.0,1,0.0014,25,0.0342,{}
+AMC,1774,586,6,0.0102,11,0.0188,370,0.6314,"{""blaKPC-2"": 3, ""blaKPC-4"": 1, ""blaOXA-181"": 1, ""blaOXA-48"": 1}"
+SXT,3107,922,4,0.0043,9,0.0098,77,0.0835,"{""dfrA25"": 2, ""dfrA16"": 2}"
+GEN,3784,386,1,0.0026,2,0.0052,97,0.2513,"{""rmtC"": 1}"
+CTX,3405,265,7,0.0264,12,0.0453,44,0.166,"{""blaKPC-2"": 3, ""blaCTX-M-19"": 1, ""blaKPC-4"": 1, ""blaSHV-7"": 1, ""blaCTX-M-3"": 1, ""blaTEM-15"": 1}"
+CAZ,3725,316,7,0.0222,18,0.057,56,0.1772,"{""blaKPC-2"": 3, ""blaCTX-M-19"": 1, ""blaKPC-4"": 1, ""blaSHV-7"": 1, ""blaCTX-M-3"": 1, ""blaTEM-15"": 1}"

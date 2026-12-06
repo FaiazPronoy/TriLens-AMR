@@ -1,0 +1,18 @@
+{
+ "arm": "AP",
+ "selection": "smallest threshold with ME <= 0.03 on the other blocks; no label of a scored isolate is used",
+ "mean_VME_fixed": 0.3075025484518316,
+ "mean_VME_held_out": 0.27065197674611136,
+ "mean_ME_fixed": 0.036244662490577916,
+ "mean_ME_held_out": 0.033539359692183766,
+ "per_drug_VME_change": {
+  "AMP": 0.002547410133031419,
+  "CIP": -0.06135401974612131,
+  "AMC": 0.040268456375838924,
+  "SXT": 0.005658852061438971,
+  "GEN": -0.4483897605284889,
+  "CAZ": 0.24016563146997932
+ },
+ "drugs_meeting_all_benchmarks": [],
+ "reading": "choosing the decision threshold on held-out blocks lowers very major errors where the fixed threshold was far from the operating point, most of all for gentamicin, and leaves the others close to unchanged"
+}

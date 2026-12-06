@@ -1,0 +1,7 @@
+{
+ "threshold": 0.03,
+ "drugs_above_threshold": [],
+ "max_blind_share": 0.0264,
+ "max_no_rule_share": 0.6314,
+ "reading": "no drug has enough resistant strains whose determinants are unseen in training for a symbol-level back-off to matter"
+}
