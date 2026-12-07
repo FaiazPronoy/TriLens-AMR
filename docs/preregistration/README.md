@@ -1,6 +1,6 @@
 # Pre-registration documents
 
-Each experiment from W6 to W14 was written down before its data were read: the question, the
+Each experiment from W6 to W16 was written down before its data were read: the question, the
 design, the endpoint and the rule for pass or fail. Later changes are added at the bottom of each
 file as dated amendments, and the original text is never edited.
 
@@ -17,6 +17,8 @@ file as dated amendments, and the original text is never edited.
 | W12 | Is the assembly signal batch or biology? | [w12_assembly_size_mechanism](w12_assembly_size_mechanism.md) | `step24 --part mechanism` | `results/assembly_size_mechanism/` |
 | W13 | Do the findings hold in a second species and against MIC values? | [w13_second_species_and_mic](w13_second_species_and_mic.md) | `step28`, `step29` | `results/campylobacter/`, `results/mic_harmonisation/` |
 | W14 | What are the clinical error rates, and is a linear model enough? | [w14_linear_model_and_clinical_errors](w14_linear_model_and_clinical_errors.md) | `step30` | `results/linear_model_and_clinical_errors/` |
+| W15 | Is there room for a back-off over determinant symbols on unseen sequence types? | [w15_vocabulary_gate](w15_vocabulary_gate.md) | `trilens.analysis.vocabulary_gate` | `results/vocabulary_gate/` |
+| W16 | Does choosing the decision threshold lower clinical errors on the external cohort? | [w16_external_thresholds](w16_external_thresholds.md) | `trilens.analysis.external_threshold` | `results/external_threshold/` |
 | P2 | Evaluation freeze: tiers, folds, baselines and the rule for a model claim | [evaluation_freeze](evaluation_freeze.md) | (to be added) | `results/evaluation_folds/` |
 
 ## How to read a document
@@ -33,8 +35,14 @@ Every file has the same shape:
 | Pass rule | the threshold, fixed in advance |
 | Amendments | dated notes added after the first result was read |
 
-Three tests failed their own pass rule: W10-A, W13-a and W13-c. They are reported as failures in
+Four tests failed their own pass rule: W10-A, W13-a, W13-c and W15. They are reported as failures in
 the paper, which is the point of fixing the rule beforehand.
 
 Some documents name module paths from the older layout of this code, such as `src.mechanism.arg_pd`.
 They are kept word for word; `docs/module_names.md` maps every old name to its current one.
+
+Two further records carry no pre-registration and do not claim one. `results/arm_routing_ceiling/`
+is arithmetic on predictions that were already committed and already read, so no rule could have
+been fixed in advance; it is a derived bound, not a test. `residual_model_result.md` reports the
+development runs of the arm specified in `evaluation_freeze.md`, including the one that made things
+worse, and says in its own first section which parts were fixed beforehand and which were not.

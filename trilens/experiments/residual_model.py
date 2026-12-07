@@ -237,6 +237,9 @@ def main():
                 _, cor = fit_correction(features, y, tr, te, config)
                 base[drug][te] = off
                 full[drug][te] = off + g * cor
+        pd.DataFrame(
+            {f"L1_calls|{d}": base[d] for d in drugs} | {f"residual|{d}": full[d] for d in drugs}, index=index
+        ).to_csv(out / f"scores_repeat_{repeat}.csv.gz")
         for drug in drugs:
             y = labels.loc[index, drug].to_numpy(float)
             rows.append(dict(repeat=repeat, drug=drug, arm="L1_calls", nap=nap(y, base[drug])))
