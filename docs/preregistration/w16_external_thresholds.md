@@ -35,12 +35,20 @@ Arm AP, acquired plus point calls.
 
 | Drug | VME at 0.5 | VME, chosen | ME at 0.5 | ME, chosen |
 |---|---|---|---|---|
-| AMP | 0.123 | 0.126 | 0.032 | 0.028 |
+| AMP | 0.123 | 0.126 | 0.032 | 0.030 |
 | CIP | 0.281 | 0.219 | 0.011 | 0.032 |
-| AMC | 0.331 | 0.371 | 0.058 | 0.028 |
-| SXT | 0.082 | 0.087 | 0.037 | 0.029 |
+| AMC | 0.331 | 0.371 | 0.058 | 0.032 |
+| SXT | 0.082 | 0.087 | 0.037 | 0.031 |
 | GEN | **0.628** | **0.180** | 0.002 | 0.029 |
-| CAZ | 0.401 | 0.641 | 0.077 | 0.028 |
+| CAZ | 0.401 | 0.641 | 0.077 | 0.048 |
+
+The last column is the major error rate the chosen threshold actually produces on the held-out
+project, read from `external_threshold.csv`. It is not the 0.03 the rule selects on, because that
+constraint is met on the other 61 projects and need not hold on the one held out. An earlier version
+of this table printed the selection constraint in that column. Ceftazidime is the drug where the two
+part company: its chosen threshold meets 0.03 on the projects it was chosen from and gives 0.048 on
+the project it is applied to, so ceftazidime misses the major error benchmark after the change as
+well as before it.
 
 **Gentamicin is the finding.** Its very major error rate falls from 0.628 to 0.180 while its major
 error rate stays under the benchmark, rising only from 0.002 to 0.029. At 0.5 the model was

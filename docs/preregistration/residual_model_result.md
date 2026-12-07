@@ -40,7 +40,7 @@ same strains.
 |---|---|---|---|---|---|---|---|
 | call back-off only | +0.0138 | +0.0098 | +0.0062 | +0.0142 | **+0.0110** | 19/20 | 5/5 |
 | plus presence/absence lens | +0.0110 | +0.0006 | +0.0100 | +0.0120 | +0.0084 | 16/20 | 5/5 |
-| plus mechanism features | **+0.0183** | +0.0089 | +0.0057 | +0.0125 | **+0.0114** | 18/20 | 5/5 |
+| plus mechanism features | **+0.0185** | +0.0090 | +0.0057 | +0.0139 | **+0.0118** | 19/20 | 5/5 |
 | plus mechanism and a tuned correction | +0.0160 | +0.0049 | +0.0071 | +0.0181 | +0.0115 | 18/20 | 5/5 |
 
 Every run clears the pre-registered condition, which asks only that the interval sit above -0.010.
@@ -59,8 +59,8 @@ opposite, which is why the five repeats exist.
 
 **The mechanism features help the drug whose mechanism they encode, and only that drug.** Coding the
 blaTEM promoter as one variable with six levels, rather than two independent indicator columns,
-raises amoxicillin-clavulanate from +0.0138 to +0.0183, positive in all five repeats
-(+0.0189, +0.0240, +0.0169, +0.0143, +0.0175) and lifting its nAP from 0.7201 to 0.7385. Gentamicin
+raises amoxicillin-clavulanate from +0.0138 to +0.0185, positive in all five repeats
+(+0.0143, +0.0169, +0.0175, +0.0189, +0.0249) and lifting its nAP from 0.7201 to 0.7386. Gentamicin
 and cefotaxime move slightly the other way. Those features are beta-lactam features, so this is the
 pattern the biology predicts and not a general-purpose gain.
 
@@ -69,8 +69,8 @@ representation rather than new information: what the promoter variant means depe
 gene is present at all, and two independent indicators cannot say that.
 
 **Tuning the correction changes nothing.** Searching six settings on the inner folds alongside the
-gate moves the mean from +0.0114 to +0.0115. Amoxicillin-clavulanate falls, ceftazidime rises, and
-the mean is flat. The untuned setting is kept, and the question of whether the result is an artefact
+gate moves the mean from +0.0118 to +0.0115. Amoxicillin-clavulanate falls, ceftazidime rises, and
+the mean is flat to within a tenth of the measurement bar. The untuned setting is kept, and the question of whether the result is an artefact
 of an untuned learner is answered.
 
 ## The clinical half of the claim
@@ -97,8 +97,8 @@ laboratory would see. W16 does that separately, on held-out BioProjects of the e
 
 ## The arm carried forward
 
-Call back-off plus mechanism features, untuned. Mean +0.0114 over the four target drugs,
-amoxicillin-clavulanate +0.0183.
+Call back-off plus mechanism features, untuned. Mean +0.0118 over the four target drugs,
+amoxicillin-clavulanate +0.0185.
 
 ## What this does not yet show
 
