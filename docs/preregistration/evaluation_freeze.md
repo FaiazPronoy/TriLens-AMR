@@ -243,3 +243,21 @@ features are wrong.
 ## Amendments
 
 None yet.
+
+## Amendment: reproduction check 2 could not be run here
+
+Check 1 passed. The L1 reference arm on the W6 folds with the acquired block gives 0.7401 against
+the recorded 0.741 +/- 0.002, with CTX at 0.8080 against 0.808.
+
+Check 2, that the classical stack reproduces 0.846 mean AP on the random split, was **not rerun**.
+The committed file `results/classical_stack_random/classical_stack_results.csv` holds 0.8458, which
+is the recorded value, so the reference is consistent with itself. A fresh run needs
+`data/processed/arcadia_v2_gene_filtered.pkl`, which is part of the roughly 10 GB of processed data
+that `setup_data.ps1` copies and which is not in the repository and cannot be moved through the
+session's file bridge. It should be run where that data already sits, which is Kaggle.
+
+Two other reproductions were run and both were exact: the determinant arms reproduced their
+committed per-drug nAP on `st_grouped_5fold` to four decimal places on different hardware and
+library versions, and the point-block comparison reproduced its earlier direction and ordering. The
+environment is therefore evidenced as sound; what is outstanding is this one check on this one
+reference arm, and nothing downstream of it has been claimed.
