@@ -1,0 +1,34 @@
+{
+ "holdout|AMC|0": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "holdout|GEN|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "holdout|CTX|0": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "holdout|CAZ|0": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ }
+}

@@ -1,0 +1,9 @@
+repeat,drug,arm,nap
+holdout,AMC,L1_calls,0.5511128234254854
+holdout,AMC,residual,0.6108150096665664
+holdout,GEN,L1_calls,0.5324524319133336
+holdout,GEN,residual,0.513754972285486
+holdout,CTX,L1_calls,0.8111191063143417
+holdout,CTX,residual,0.8079734925938824
+holdout,CAZ,L1_calls,0.6953857191210214
+holdout,CAZ,residual,0.7073602057017133

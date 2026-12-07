@@ -172,6 +172,7 @@ def main():
     ap.add_argument("--determinant-dir", default="results/determinant_matrix_bvbrc")
     ap.add_argument("--folds", default="results/evaluation_folds")
     ap.add_argument("--repeats", default="42")
+    ap.add_argument("--holdout-split", default="")
     ap.add_argument("--drugs", default=",".join(TARGETS))
     ap.add_argument("--pan-genome", action="store_true")
     ap.add_argument("--mechanism", action="store_true")
@@ -208,9 +209,22 @@ def main():
     configs = GRID if a.tune else [DEFAULT_CONFIG]
     print(f"correction configurations searched per fold: {len(configs)}")
     rows, gates = [], {}
-    for repeat in a.repeats.split(","):
-        spec = json.loads((ROOT / a.folds / f"repeat_{repeat}.json").read_text())
-        always = set(spec["always_train_strains"])
+    if a.holdout_split:
+        split = json.loads((ROOT / a.holdout_split).read_text())
+        runs = [
+            (
+                "holdout",
+                [[int(i) for i in split["test_idx"]]],
+                set(int(i) for i in split["train_idx"]) | set(int(i) for i in split["val_idx"]),
+            )
+        ]
+    else:
+        runs = []
+        for repeat in a.repeats.split(","):
+            spec = json.loads((ROOT / a.folds / f"repeat_{repeat}.json").read_text())
+            runs.append((repeat, spec["folds"], set(spec["always_train_strains"])))
+    for repeat, fold_list, always in runs:
+        spec = dict(folds=fold_list)
         drugs = a.drugs.split(",")
         base = {d: np.full(len(index), np.nan) for d in drugs}
         full = {d: np.full(len(index), np.nan) for d in drugs}

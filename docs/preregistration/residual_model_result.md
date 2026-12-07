@@ -105,3 +105,35 @@ amoxicillin-clavulanate +0.0183.
 The clinical half of the pre-registered claim, fewer very major errors at a matched major-error
 rate, is not computed here. Neither is the internal report tier or either untouched test. Nothing
 here may be described as a result on the lineage holdout, CABBAGE or the Yu split.
+
+## Internal report tier: the lineage holdout
+
+`evaluation_freeze.md` places the old lineage holdout in the internal report tier, to be run once
+with the frozen configuration. It also notes that this partition has been read many times already,
+so the paper must describe it as previously read rather than as a held-out test.
+
+Run once, frozen configuration (call back-off plus mechanism features, untuned), training on the
+split's train and validation strains together, testing on its 1,045 test strains from 103 sequence
+types disjoint from training.
+
+| Drug | nAP, L1 on calls | nAP, residual | Delta | VME, L1 | VME, residual | VME change | Resistant |
+|---|---|---|---|---|---|---|---|
+| AMC | 0.5511 | 0.6108 | **+0.0597** | 0.6276 | 0.5724 | **-0.0552** | 145 |
+| CAZ | 0.6954 | 0.7074 | +0.0120 | 0.2558 | 0.3023 | +0.0465 | 43 |
+| CTX | 0.8111 | 0.8080 | -0.0031 | 0.2394 | 0.2394 | 0.0000 | 71 |
+| GEN | 0.5325 | 0.5138 | -0.0187 | 0.4211 | 0.4211 | 0.0000 | 38 |
+| Mean | | | +0.0125 | | | -0.0022 |  |
+
+Amoxicillin-clavulanate improves on both metrics and by much more than on the development tier:
++0.0597 nAP against +0.0183, and 5.5 points off its very major error rate. Its 145 resistant strains
+are enough for the number to mean something, and the gain exceeds the 0.051 per-drug half-width this
+project measured for amoxicillin-clavulanate on this partition.
+
+The other three drugs say nothing either way. Ceftazidime, cefotaxime and gentamicin have 43, 71 and
+38 resistant strains here, against per-drug half-widths of 0.035, 0.073 and 0.040, and the two
+unchanged very major error rates are an artefact of how few resistant strains there are to move. The
+mean over four drugs, +0.0125, is close to the development figure but carried by one drug.
+
+This is one partition and one run. The five-repeat development result remains the reliable estimate;
+this adds that the direction holds on a partition the development folds did not produce, and that
+where the data can support a per-drug statement, amoxicillin-clavulanate, it is larger there.
