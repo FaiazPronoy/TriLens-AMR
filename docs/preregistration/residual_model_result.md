@@ -73,6 +73,28 @@ gate moves the mean from +0.0114 to +0.0115. Amoxicillin-clavulanate falls, ceft
 the mean is flat. The untuned setting is kept, and the question of whether the result is an artefact
 of an untuned learner is answered.
 
+## The clinical half of the claim
+
+`evaluation_freeze.md` asks for two things together: an nAP interval above -0.010, and fewer very
+major errors at a matched major error rate, in four of five repeats. The second half is computed
+here from the saved per-strain scores of the arm carried forward. For each drug, repeat and arm the
+threshold is set so that the major error rate is as close to 3% as it can be without exceeding it,
+and the very major error rates are then compared at those matched thresholds.
+
+| Drug | VME, L1 on calls | VME, residual | Change | Repeats with fewer |
+|---|---|---|---|---|
+| AMC | 0.496 | 0.471 | **-0.0251** | 5/5 |
+| GEN | 0.201 | 0.197 | -0.0045 | 5/5 |
+| CTX | 0.123 | 0.109 | -0.0145 | 5/5 |
+| CAZ | 0.153 | 0.145 | -0.0074 | 4/5 |
+
+Mean change -0.0129. All four drugs meet the four-of-five condition, so both halves of the
+pre-registered rule are satisfied on the development tier.
+
+The thresholds here are set on the same predictions they are scored on, which flatters both arms
+equally and is what a matched comparison means; it is not an estimate of the error rate a new
+laboratory would see. W16 does that separately, on held-out BioProjects of the external cohort.
+
 ## The arm carried forward
 
 Call back-off plus mechanism features, untuned. Mean +0.0114 over the four target drugs,
