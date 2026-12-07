@@ -39,3 +39,5 @@ paper/*.log
 paper/*.out
 paper/*.fls
 paper/*.fdb_latexmk
+paper/figures/*.aux
+paper/figures/*.log
