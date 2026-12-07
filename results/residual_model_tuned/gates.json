@@ -1,0 +1,854 @@
+{
+ "42|AMC|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "42|GEN|0": {
+  "gate": 0.3,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "42|CTX|0": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|CAZ|0": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "42|AMC|1": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "42|GEN|1": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "42|CTX|1": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|CAZ|1": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|AMC|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|GEN|2": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "42|CTX|2": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "42|CAZ|2": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "42|AMC|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|GEN|3": {
+  "gate": 0.3,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "42|CTX|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|CAZ|3": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "42|AMC|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "42|GEN|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "42|CTX|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "42|CAZ|4": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "123|AMC|0": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "123|GEN|0": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "123|CTX|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|CAZ|0": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "123|AMC|1": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|GEN|1": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "123|CTX|1": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|CAZ|1": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "123|AMC|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "123|GEN|2": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|CTX|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|CAZ|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "123|AMC|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|GEN|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|CTX|3": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "123|CAZ|3": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "123|AMC|4": {
+  "gate": 0.6,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "123|GEN|4": {
+  "gate": 0.3,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "123|CTX|4": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "123|CAZ|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|AMC|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "456|GEN|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "456|CTX|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|CAZ|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|AMC|1": {
+  "gate": 0.6,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|GEN|1": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "456|CTX|1": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|CAZ|1": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "456|AMC|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|GEN|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "456|CTX|2": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "456|CAZ|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "456|AMC|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "456|GEN|3": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "456|CTX|3": {
+  "gate": 0.5,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "456|CAZ|3": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "456|AMC|4": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|GEN|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "456|CTX|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "456|CAZ|4": {
+  "gate": 0.6,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|AMC|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|GEN|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "789|CTX|0": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|CAZ|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "789|AMC|1": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "789|GEN|1": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "789|CTX|1": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|CAZ|1": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|AMC|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "789|GEN|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "789|CTX|2": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "789|CAZ|2": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|AMC|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|GEN|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "789|CTX|3": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|CAZ|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "789|AMC|4": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "789|GEN|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "789|CTX|4": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "789|CAZ|4": {
+  "gate": 0.4,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "1011|AMC|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "1011|GEN|0": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "1011|CTX|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "1011|CAZ|0": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "1011|AMC|1": {
+  "gate": 0.2,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "1011|GEN|1": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "1011|CTX|1": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "1011|CAZ|1": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "1011|AMC|2": {
+  "gate": 0.6,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "1011|GEN|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "1011|CTX|2": {
+  "gate": 0.6,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": null,
+   "min_samples_leaf": 40
+  }
+ },
+ "1011|CAZ|2": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "1011|AMC|3": {
+  "gate": 0.8,
+  "config": {
+   "max_iter": 150,
+   "learning_rate": 0.1,
+   "max_depth": 3
+  }
+ },
+ "1011|GEN|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "1011|CTX|3": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.06,
+   "max_depth": 3
+  }
+ },
+ "1011|CAZ|3": {
+  "gate": 0.9,
+  "config": {
+   "max_iter": 300,
+   "learning_rate": 0.03,
+   "max_depth": 6,
+   "l2_regularization": 1.0
+  }
+ },
+ "1011|AMC|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "1011|GEN|4": {
+  "gate": 1.0,
+  "config": {
+   "max_iter": 200,
+   "learning_rate": 0.06,
+   "max_depth": 4
+  }
+ },
+ "1011|CTX|4": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ },
+ "1011|CAZ|4": {
+  "gate": 0.7,
+  "config": {
+   "max_iter": 400,
+   "learning_rate": 0.03,
+   "max_depth": 4
+  }
+ }
+}
