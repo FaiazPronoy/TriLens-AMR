@@ -1,6 +1,6 @@
 # Pre-registration documents
 
-Each experiment from W6 to W16 was written down before its data were read: the question, the
+Each experiment from W6 to W17 was written down before its data were read: the question, the
 design, the endpoint and the rule for pass or fail. Later changes are added at the bottom of each
 file as dated amendments, and the original text is never edited.
 
@@ -19,6 +19,7 @@ file as dated amendments, and the original text is never edited.
 | W14 | What are the clinical error rates, and is a linear model enough? | [w14_linear_model_and_clinical_errors](w14_linear_model_and_clinical_errors.md) | `step30` | `results/linear_model_and_clinical_errors/` |
 | W15 | Is there room for a back-off over determinant symbols on unseen sequence types? | [w15_vocabulary_gate](w15_vocabulary_gate.md) | `trilens.analysis.vocabulary_gate` | `results/vocabulary_gate/` |
 | W16 | Does choosing the decision threshold lower clinical errors on the external cohort? | [w16_external_thresholds](w16_external_thresholds.md) | `trilens.analysis.external_threshold` | `results/external_threshold/` |
+| W17 | Can the model be certified to clinical benchmarks if it is allowed to decline? | [w17_selective_prediction](w17_selective_prediction.md) | `trilens.analysis.selective_prediction` | `results/selective_prediction/` |
 | P2 | Evaluation freeze: tiers, folds, baselines and the rule for a model claim | [evaluation_freeze](evaluation_freeze.md) | (to be added) | `results/evaluation_folds/` |
 
 ## How to read a document
@@ -35,7 +36,7 @@ Every file has the same shape:
 | Pass rule | the threshold, fixed in advance |
 | Amendments | dated notes added after the first result was read |
 
-Four tests failed their own pass rule: W10-A, W13-a, W13-c and W15. They are reported as failures in
+Five tests failed their own pass rule: W10-A, W13-a, W13-c, W15 and W17. They are reported as failures in
 the paper, which is the point of fixing the rule beforehand.
 
 Some documents name module paths from the older layout of this code, such as `src.mechanism.arg_pd`.

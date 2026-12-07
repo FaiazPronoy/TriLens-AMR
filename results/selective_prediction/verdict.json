@@ -1,0 +1,19 @@
+{
+ "arm": "AP",
+ "grid": [
+  1.0,
+  0.3
+ ],
+ "certified_coverage": {
+  "confidence": null,
+  "novelty": null
+ },
+ "gain_novelty_over_confidence": null,
+ "pass_rule": "gain >= 0.05 and interval lower bound > 0",
+ "primary_pass": false,
+ "exploratory_lowest_certified_coverage": {
+  "confidence": 0.17,
+  "novelty": null
+ },
+ "reading": "neither rule reaches the error benchmarks anywhere in the pre-registered coverage range, so the comparison is undefined and the rule does not pass"
+}
