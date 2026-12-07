@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.decomposition import TruncatedSVD
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
@@ -17,6 +18,8 @@ TARGETS = ["AMC", "GEN", "CTX", "CAZ"]
 MIN_CARRIERS = 5
 GATES = np.round(np.arange(0.0, 1.01, 0.1), 2)
 INNER_FOLDS = 4
+PA_MIN, PA_MAX = 0.01, 0.99
+SVD_COMPONENTS = 64
 
 
 def family(symbol):
@@ -46,6 +49,25 @@ def backoff_features(acquired, point):
     extra = np.column_stack([raw[:, idx].max(axis=1) for idx in groups.values()])
     counts = np.column_stack([blocks[0].sum(axis=1), blocks[1].sum(axis=1), (blocks[0].sum(axis=1) > 0).astype(float)])
     return np.hstack([extra, counts]), list(groups) + ["n_acquired", "n_point", "any_acquired"], names
+
+
+def load_pan_genome():
+    import pickle
+
+    with open(ROOT / "data" / "processed" / "arcadia_v2_gene_presence_absence.pkl", "rb") as handle:
+        store = pickle.load(handle)
+    rule = str(store.get("encoding_rule", ""))
+    if not rule.startswith("present = (allele letter"):
+        raise SystemExit(f"unexpected presence/absence encoding: {rule[:60]}")
+    return np.asarray(store["X_pa"]), np.asarray(store["matched_mask"])
+
+
+def reduce_pan_genome(pa, train):
+    prevalence = pa[train].mean(axis=0)
+    use = np.flatnonzero((prevalence >= PA_MIN) & (prevalence <= PA_MAX))
+    svd = TruncatedSVD(n_components=SVD_COMPONENTS, random_state=0)
+    svd.fit(pa[train][:, use].astype(np.float32))
+    return svd.transform(pa[:, use].astype(np.float32))
 
 
 def inner_folds(strain_ids, st, k):
@@ -100,6 +122,7 @@ def main():
     ap.add_argument("--folds", default="results/evaluation_folds")
     ap.add_argument("--repeats", default="42")
     ap.add_argument("--drugs", default=",".join(TARGETS))
+    ap.add_argument("--pan-genome", action="store_true")
     ap.add_argument("--out", default="results/residual_model")
     a = ap.parse_args()
     determinants = ROOT / a.determinant_dir
@@ -113,33 +136,47 @@ def main():
     st = labels.loc[index, "st"].to_numpy(object)
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
+    pa = None
+    if a.pan_genome:
+        matrix, matched = load_pan_genome()
+        pa = matrix[np.array(index)]
+        print(f"pan-genome {pa.shape}, profiled strains {int(matched[np.array(index)].sum())}")
     print(f"strains {len(index)}, call columns {X.shape[1]}, correction features {F.shape[1]}")
 
     rows, gates = [], {}
     for repeat in a.repeats.split(","):
         spec = json.loads((ROOT / a.folds / f"repeat_{repeat}.json").read_text())
         always = set(spec["always_train_strains"])
-        for drug in a.drugs.split(","):
-            y = labels.loc[index, drug].to_numpy(float)
-            base = np.full(len(index), np.nan)
-            full = np.full(len(index), np.nan)
-            for fold in spec["folds"]:
-                test_ids = set(fold)
-                te = np.array([i in test_ids for i in index])
+        drugs = a.drugs.split(",")
+        base = {d: np.full(len(index), np.nan) for d in drugs}
+        full = {d: np.full(len(index), np.nan) for d in drugs}
+        for f_i, fold in enumerate(spec["folds"]):
+            test_ids = set(fold)
+            te = np.array([i in test_ids for i in index])
+            in_always = np.array([i in always for i in index])
+            features = F
+            if pa is not None:
+                train_any = ((~te) | in_always) & ~te
+                features = np.hstack([F, reduce_pan_genome(pa, train_any)])
+                print(f"  repeat {repeat} fold {f_i}: pan-genome reduced")
+            for drug in drugs:
+                y = labels.loc[index, drug].to_numpy(float)
                 tr = (~te) & ~np.isnan(y)
-                tr |= np.array([i in always for i in index]) & ~np.isnan(y)
+                tr |= in_always & ~np.isnan(y)
                 tr &= ~te
                 if tr.sum() < 50 or np.unique(y[tr]).size < 2:
                     continue
                 inner = inner_folds([index[i] for i in np.flatnonzero(tr)], st[tr], INNER_FOLDS)
-                g = choose_gate(F, X, y, tr, inner)
-                gates[f"{repeat}|{drug}|{int(np.flatnonzero(te)[0])}"] = g
+                g = choose_gate(features, X, y, tr, inner)
+                gates[f"{repeat}|{drug}|{f_i}"] = g
                 _, off = fit_l1(X, y, tr, te)
-                _, cor = fit_correction(F, y, tr, te)
-                base[te] = off
-                full[te] = off + g * cor
-            rows.append(dict(repeat=repeat, drug=drug, arm="L1_calls", nap=nap(y, base)))
-            rows.append(dict(repeat=repeat, drug=drug, arm="residual", nap=nap(y, full)))
+                _, cor = fit_correction(features, y, tr, te)
+                base[drug][te] = off
+                full[drug][te] = off + g * cor
+        for drug in drugs:
+            y = labels.loc[index, drug].to_numpy(float)
+            rows.append(dict(repeat=repeat, drug=drug, arm="L1_calls", nap=nap(y, base[drug])))
+            rows.append(dict(repeat=repeat, drug=drug, arm="residual", nap=nap(y, full[drug])))
             print(f"  repeat {repeat} {drug}: L1 {rows[-2]['nap']:.4f}  residual {rows[-1]['nap']:.4f}")
     frame = pd.DataFrame(rows)
     frame.to_csv(out / "metrics.csv", index=False)
