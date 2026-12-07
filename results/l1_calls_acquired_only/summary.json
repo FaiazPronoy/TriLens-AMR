@@ -1,0 +1,22 @@
+{
+ "determinant_dir": "results/determinant_matrix_bvbrc",
+ "block": "acquired",
+ "drugs": [
+  "AMP",
+  "CIP",
+  "AMC",
+  "SXT",
+  "GEN",
+  "CTX",
+  "CAZ"
+ ],
+ "per_run_mean": {
+  "repeat_1011": 0.7943491568794946,
+  "repeat_123": 0.7939790947948229,
+  "repeat_42": 0.7889016430307826,
+  "repeat_456": 0.7952997803821885,
+  "repeat_789": 0.7971446965245479
+ },
+ "mean_over_runs": 0.7939348743223673,
+ "sd_over_runs": 0.003068913889459095
+}
