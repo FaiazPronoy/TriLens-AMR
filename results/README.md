@@ -45,6 +45,15 @@ rule in advance.
 | `species_screen/`, `campylobacter/` | W13, the second species |
 | `mic_harmonisation/` | W13, MIC values against the labels |
 | `linear_model_and_clinical_errors/` | W14, a linear model and the clinical error rates |
+| `vocabulary_gate/` | W15, how much of the determinant vocabulary the training folds miss |
+| `vocabulary_gate_matrix/`, `vocabulary_gate_bvbrc/` | W15 amendment, the same count read from the two determinant matrices so they can be compared |
+| `external_threshold/` | W16, clinical errors when the decision threshold is chosen on held-out BioProjects |
+| `arm_routing_ceiling/` | the derived ceiling on per-drug routing between feature blocks; not a pre-registered test |
+| `evaluation_folds/` | the five repeats of ST-grouped folds that the development tier uses |
+| `l1_calls_baseline/`, `l1_calls_reproduction/` | the reference arm on those folds, and its check against the committed value |
+| `rule_reference/` | the determinant rule scored on the same population |
+| `residual_model/`, `_pa/`, `_mech/`, `_tuned/` | the gated correction with four choices of correction input |
+| `residual_clinical/` | very major errors of that correction at a matched major error rate |
 
 ## Checks and data tables
 
