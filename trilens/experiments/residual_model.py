@@ -19,6 +19,9 @@ MIN_CARRIERS = 5
 GATES = np.round(np.arange(0.0, 1.01, 0.1), 2)
 INNER_FOLDS = 4
 PA_MIN, PA_MAX = 0.01, 0.99
+IRT_ALLELES = ["blaTEM-30", "blaTEM-33", "blaTEM-39", "blaTEM-40"]
+PORIN = ("ompC_", "ompF_")
+EFFLUX = ("acrR_", "marR_", "soxR_", "soxS_")
 SVD_COMPONENTS = 64
 
 
@@ -68,6 +71,41 @@ def reduce_pan_genome(pa, train):
     svd = TruncatedSVD(n_components=SVD_COMPONENTS, random_state=0)
     svd.fit(pa[train][:, use].astype(np.float32))
     return svd.transform(pa[:, use].astype(np.float32))
+
+
+def mechanism_features(acquired, point):
+    acq, pnt = acquired.columns, point.columns
+    A, P = acquired.to_numpy(np.uint8), point.to_numpy(np.uint8)
+    tem = A[:, [i for i, c in enumerate(acq) if c.startswith("blaTEM")]].max(axis=1)
+    c32 = P[:, list(pnt).index("blaTEMp_C32T")] if "blaTEMp_C32T" in pnt else np.zeros(len(A), np.uint8)
+    g162 = P[:, list(pnt).index("blaTEMp_G162T")] if "blaTEMp_G162T" in pnt else np.zeros(len(A), np.uint8)
+    promoter = np.where(
+        (tem == 0) & (c32 + g162 == 0),
+        0,
+        np.where(tem == 0, 5, np.where((c32 > 0) & (g162 > 0), 4, np.where(c32 > 0, 2, np.where(g162 > 0, 3, 1)))),
+    )
+    levels = np.arange(6)
+    promoter_oh = (promoter[:, None] == levels[None, :]).astype(np.float64)
+    ampc_cols = [i for i, c in enumerate(pnt) if c.startswith("ampC_")]
+    ampc_code = np.zeros(len(A), np.int64)
+    for bit, i in enumerate(ampc_cols):
+        ampc_code |= (P[:, i] > 0).astype(np.int64) << bit
+    ampc_oh = np.column_stack([(ampc_code == v).astype(np.float64) for v in range(1 << len(ampc_cols))])
+    irt = (
+        A[:, [i for i, c in enumerate(acq) if c in IRT_ALLELES]].max(axis=1)
+        if any(c in IRT_ALLELES for c in acq)
+        else np.zeros(len(A), np.uint8)
+    )
+    oxa1 = A[:, list(acq).index("blaOXA-1")] if "blaOXA-1" in acq else np.zeros(len(A), np.uint8)
+    porin = P[:, [i for i, c in enumerate(pnt) if c.startswith(PORIN)]].max(axis=1)
+    efflux = P[:, [i for i, c in enumerate(pnt) if c.startswith(EFFLUX)]].max(axis=1)
+    block = np.hstack([promoter_oh, ampc_oh, np.column_stack([irt, oxa1, porin, efflux]).astype(np.float64)])
+    names = (
+        [f"tem_promoter_{v}" for v in levels]
+        + [f"ampc_pattern_{v}" for v in range(1 << len(ampc_cols))]
+        + ["irt", "blaOXA-1", "porin_loss", "efflux_regulator"]
+    )
+    return block, names
 
 
 def inner_folds(strain_ids, st, k):
@@ -123,6 +161,7 @@ def main():
     ap.add_argument("--repeats", default="42")
     ap.add_argument("--drugs", default=",".join(TARGETS))
     ap.add_argument("--pan-genome", action="store_true")
+    ap.add_argument("--mechanism", action="store_true")
     ap.add_argument("--out", default="results/residual_model")
     a = ap.parse_args()
     determinants = ROOT / a.determinant_dir
@@ -131,6 +170,13 @@ def main():
     index = [int(i) for i in acquired.index]
     X = np.hstack([acquired.to_numpy(np.float64), point.to_numpy(np.float64)])
     F, feature_names, _ = backoff_features(acquired, point)
+    mechanism_names = []
+    if a.mechanism:
+        block, mechanism_names = mechanism_features(acquired, point)
+        keep = np.flatnonzero(block.sum(axis=0) >= MIN_CARRIERS)
+        F = np.hstack([F, block[:, keep]])
+        mechanism_names = [mechanism_names[i] for i in keep]
+        feature_names = feature_names + mechanism_names
     table = pd.read_csv(ROOT / "results" / "data_inventory" / "strain_table.csv", dtype={"st": str})
     labels = table.set_index("strain_index")
     st = labels.loc[index, "st"].to_numpy(object)
@@ -142,6 +188,8 @@ def main():
         pa = matrix[np.array(index)]
         print(f"pan-genome {pa.shape}, profiled strains {int(matched[np.array(index)].sum())}")
     print(f"strains {len(index)}, call columns {X.shape[1]}, correction features {F.shape[1]}")
+    if mechanism_names:
+        print(f"  mechanism features kept: {', '.join(mechanism_names)}")
 
     rows, gates = [], {}
     for repeat in a.repeats.split(","):
