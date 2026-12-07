@@ -1,0 +1,39 @@
+{
+ "me_target": 0.03,
+ "per_drug_mean": {
+  "AMC": {
+   "VME_L1_calls": 0.4958181818181818,
+   "VME_residual": 0.4707272727272727,
+   "VME_change": -0.025090909090909098
+  },
+  "CAZ": {
+   "VME_L1_calls": 0.15264,
+   "VME_residual": 0.14528,
+   "VME_change": -0.007360000000000011
+  },
+  "CTX": {
+   "VME_L1_calls": 0.12314960629921257,
+   "VME_residual": 0.10866141732283466,
+   "VME_change": -0.014488188976377913
+  },
+  "GEN": {
+   "VME_L1_calls": 0.2013913043478261,
+   "VME_residual": 0.19686956521739132,
+   "VME_change": -0.004521739130434787
+  }
+ },
+ "repeats_with_fewer_vme": {
+  "AMC": 5,
+  "CAZ": 4,
+  "CTX": 5,
+  "GEN": 5
+ },
+ "mean_vme_change": -0.012865209299430452,
+ "rule": "fewer very major errors at a matched major error rate, in four of five repeats",
+ "drugs_passing": [
+  "AMC",
+  "CAZ",
+  "CTX",
+  "GEN"
+ ]
+}
