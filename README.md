@@ -31,7 +31,7 @@ TriLens reads each genome three ways and learns how much to trust each one.
 |---|---|---|
 | Motif | SNPs inside each selected gene | changes within a gene |
 | Presence | the pan-genome presence/absence matrix | which genes a strain carries |
-| Cross-antibiotic | labels of the other drugs | resistance that travels together |
+| Cross-antibiotic | the model's own first-pass scores for the other drugs | resistance that travels together |
 
 A mixture-of-experts gate weighs the three branches per strain. Their output is then stacked with
 five classical learners (XGBoost on gene features, LightGBM, random forest, logistic regression,
