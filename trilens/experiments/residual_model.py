@@ -17,6 +17,15 @@ AB = ["AMP", "CIP", "AMC", "SXT", "GEN", "CTX", "CAZ"]
 TARGETS = ["AMC", "GEN", "CTX", "CAZ"]
 MIN_CARRIERS = 5
 GATES = np.round(np.arange(0.0, 1.01, 0.1), 2)
+DEFAULT_CONFIG = dict(max_iter=200, learning_rate=0.06, max_depth=4)
+GRID = [
+    dict(max_iter=200, learning_rate=0.06, max_depth=4),
+    dict(max_iter=300, learning_rate=0.06, max_depth=3),
+    dict(max_iter=400, learning_rate=0.03, max_depth=4),
+    dict(max_iter=150, learning_rate=0.10, max_depth=3),
+    dict(max_iter=200, learning_rate=0.06, max_depth=None, min_samples_leaf=40),
+    dict(max_iter=300, learning_rate=0.03, max_depth=6, l2_regularization=1.0),
+]
 INNER_FOLDS = 4
 PA_MIN, PA_MAX = 0.01, 0.99
 IRT_ALLELES = ["blaTEM-30", "blaTEM-33", "blaTEM-39", "blaTEM-40"]
@@ -124,14 +133,14 @@ def fit_l1(X, y, train, test):
     return model.decision_function(X[train][:, use]), model.decision_function(X[test][:, use])
 
 
-def fit_correction(F, y, train, test):
-    model = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_depth=4, random_state=0)
+def fit_correction(F, y, train, test, config=None):
+    model = HistGradientBoostingClassifier(random_state=0, **(config or DEFAULT_CONFIG))
     model.fit(F[train], y[train])
     return model.decision_function(F[train]), model.decision_function(F[test])
 
 
-def choose_gate(F, X, y, train, inner):
-    offsets, corrections, truth = [], [], []
+def choose_gate(F, X, y, train, inner, configs):
+    splits, offsets, truth = [], [], []
     for k in np.unique(inner):
         it = inner == k
         tr = train.copy()
@@ -141,17 +150,21 @@ def choose_gate(F, X, y, train, inner):
         if np.unique(y[tr]).size < 2 or te.sum() == 0:
             continue
         _, off_te = fit_l1(X, y, tr, te)
-        _, cor_te = fit_correction(F, y, tr, te)
+        splits.append((tr, te))
         offsets.append(off_te)
-        corrections.append(cor_te)
         truth.append(y[te])
-    if not offsets:
-        return 0.0
+    if not splits:
+        return 0.0, DEFAULT_CONFIG
     off = np.concatenate(offsets)
-    cor = np.concatenate(corrections)
     label = np.concatenate(truth)
-    scores = [(nap(label, off + g * cor), float(g)) for g in GATES]
-    return max(scores)[1]
+    best = (-np.inf, 0.0, DEFAULT_CONFIG)
+    for config in configs:
+        cor = np.concatenate([fit_correction(F, y, tr, te, config)[1] for tr, te in splits])
+        for g in GATES:
+            score = nap(label, off + g * cor)
+            if score > best[0]:
+                best = (score, float(g), config)
+    return best[1], best[2]
 
 
 def main():
@@ -162,6 +175,7 @@ def main():
     ap.add_argument("--drugs", default=",".join(TARGETS))
     ap.add_argument("--pan-genome", action="store_true")
     ap.add_argument("--mechanism", action="store_true")
+    ap.add_argument("--tune", action="store_true")
     ap.add_argument("--out", default="results/residual_model")
     a = ap.parse_args()
     determinants = ROOT / a.determinant_dir
@@ -191,6 +205,8 @@ def main():
     if mechanism_names:
         print(f"  mechanism features kept: {', '.join(mechanism_names)}")
 
+    configs = GRID if a.tune else [DEFAULT_CONFIG]
+    print(f"correction configurations searched per fold: {len(configs)}")
     rows, gates = [], {}
     for repeat in a.repeats.split(","):
         spec = json.loads((ROOT / a.folds / f"repeat_{repeat}.json").read_text())
@@ -215,10 +231,10 @@ def main():
                 if tr.sum() < 50 or np.unique(y[tr]).size < 2:
                     continue
                 inner = inner_folds([index[i] for i in np.flatnonzero(tr)], st[tr], INNER_FOLDS)
-                g = choose_gate(features, X, y, tr, inner)
-                gates[f"{repeat}|{drug}|{f_i}"] = g
+                g, config = choose_gate(features, X, y, tr, inner, configs)
+                gates[f"{repeat}|{drug}|{f_i}"] = dict(gate=g, config=config)
                 _, off = fit_l1(X, y, tr, te)
-                _, cor = fit_correction(features, y, tr, te)
+                _, cor = fit_correction(features, y, tr, te, config)
                 base[drug][te] = off
                 full[drug][te] = off + g * cor
         for drug in drugs:
