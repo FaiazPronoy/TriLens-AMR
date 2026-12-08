@@ -1,0 +1,35 @@
+{
+ "features": [
+  "Size",
+  "Contigs",
+  "Contig.N50"
+ ],
+ "model": "HistGradientBoostingClassifier(random_state=0)",
+ "matches": "the M arm of external_cohort, so the internal and external sides are comparable",
+ "drugs": [
+  "AMP",
+  "CIP",
+  "AMC",
+  "SXT",
+  "GEN",
+  "CTX",
+  "CAZ"
+ ],
+ "per_run_mean": {
+  "repeat_1011": 0.10069728643293129,
+  "repeat_123": 0.09638550518148341,
+  "repeat_42": 0.09534025070446152,
+  "repeat_456": 0.10338539787984427,
+  "repeat_789": 0.10864622660883642
+ },
+ "mean_over_runs": 0.10089093336151138,
+ "per_drug_mean": {
+  "AMP": 0.2596591951870555,
+  "CIP": 0.008427441169099508,
+  "AMC": 0.15852547127070746,
+  "SXT": 0.19088258057699856,
+  "GEN": 0.04857556060251673,
+  "CTX": 0.029307992887970417,
+  "CAZ": 0.010858291836231482
+ }
+}

@@ -90,6 +90,32 @@ def correlations(d):
     return pd.DataFrame(rows)
 
 
+def per_cell_correlations(d):
+    rows = []
+    sizes = d["st"].value_counts()
+    for st in sizes[sizes >= MIN_CELLS].index:
+        sub = d[d["st"] == st]
+        for grp, feats in GROUPS.items():
+            for f in feats:
+                x, y = sub[f], sub["n_acquired"]
+                ok = x.notna() & y.notna()
+                if ok.sum() < MIN_CELLS:
+                    continue
+                rho = stats.spearmanr(x[ok], y[ok]).statistic
+                if not np.isfinite(rho):
+                    continue
+                rows.append(
+                    dict(
+                        st=str(st),
+                        group=grp,
+                        feature=f,
+                        rho_vs_acquired_genes=rho,
+                        n_strains=int(ok.sum()),
+                    )
+                )
+    return pd.DataFrame(rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arg-dir", default="results/determinant_matrix")
@@ -103,6 +129,8 @@ def main():
     C.to_csv(out / "concordance.csv", index=False)
     R = correlations(d)
     R.to_csv(out / "correlations.csv", index=False)
+    P = per_cell_correlations(d)
+    P.to_csv(out / "per_st_correlations.csv", index=False)
 
     def mean_size(cells):
         s = C[
