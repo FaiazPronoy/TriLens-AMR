@@ -32,6 +32,7 @@ thesis/**/*.fls
 thesis/**/*.fdb_latexmk
 thesis/**/*.synctex.gz
 paper/main.pdf
+paper/supplement.pdf
 paper/*.aux
 paper/*.bbl
 paper/*.blg
