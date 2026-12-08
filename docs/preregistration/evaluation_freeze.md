@@ -249,15 +249,31 @@ None yet.
 Check 1 passed. The L1 reference arm on the W6 folds with the acquired block gives 0.7401 against
 the recorded 0.741 +/- 0.002, with CTX at 0.8080 against 0.808.
 
-Check 2, that the classical stack reproduces 0.846 mean AP on the random split, was **not rerun**.
-The committed file `results/classical_stack_random/classical_stack_results.csv` holds 0.8458, which
-is the recorded value, so the reference is consistent with itself. A fresh run needs
-`data/processed/arcadia_v2_gene_filtered.pkl`, which is part of the roughly 10 GB of processed data
-that `setup_data.ps1` copies and which is not in the repository and cannot be moved through the
-session's file bridge. It should be run where that data already sits, which is Kaggle.
+Check 2 passed. The classical stack was retrained from scratch on the random split on Kaggle, where
+`data/processed/arcadia_v2_gene_filtered.pkl` already sits, since that file is part of the roughly
+10 GB of processed data that `setup_data.ps1` copies and is not in the repository. The run took 2h
+52m on two T4s and gives a mean ensemble AP of **0.8455** against the recorded 0.8458, a difference
+of 0.0003. Per drug the largest difference is 0.0036 and the rest are at or below 0.0020:
+
+| Drug | Committed | Rerun | Difference |
+|---|---|---|---|
+| AMP | 0.9413 | 0.9410 | -0.0004 |
+| CIP | 0.9759 | 0.9770 | +0.0011 |
+| AMC | 0.7564 | 0.7545 | -0.0018 |
+| SXT | 0.8250 | 0.8240 | -0.0011 |
+| GEN | 0.7066 | 0.7054 | -0.0013 |
+| CTX | 0.8950 | 0.8930 | -0.0020 |
+| CAZ | 0.8202 | 0.8237 | +0.0036 |
+| **Mean** | **0.8458** | **0.8455** | **-0.0003** |
+
+Every difference is well inside the 0.012 to 0.016 these folds resolve, so the gap is run-to-run
+variation on different hardware and library versions rather than a discrepancy. The script that
+performs the check is `kaggle/check_classical_stack.py`; it runs the setup cells of
+`kaggle/notebooks/stage02_classical_models.ipynb` and then the random-split step, so it uses the
+same data preparation as the original run rather than a reimplementation of it.
 
 Two other reproductions were run and both were exact: the determinant arms reproduced their
 committed per-drug nAP on `st_grouped_5fold` to four decimal places on different hardware and
 library versions, and the point-block comparison reproduced its earlier direction and ordering. The
-environment is therefore evidenced as sound; what is outstanding is this one check on this one
-reference arm, and nothing downstream of it has been claimed.
+environment is therefore evidenced as sound on all three checks, and no reference arm is now
+carried on an unreproduced number.
