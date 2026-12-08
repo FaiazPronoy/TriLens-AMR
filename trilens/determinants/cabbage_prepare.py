@@ -23,27 +23,35 @@ SUSCEPTIBLE = {"susceptible", "susceptible-dose dependent"}
 MIN_RESISTANT = 100
 
 
-def fetch(url):
-    import os
+def fetch(url, attempts=5):
+    import time
+    import urllib.request
 
-    proxies = {k: v for k, v in os.environ.items() if "proxy" in k.lower()}
     errors = []
-    try:
-        import requests
+    for i in range(attempts):
+        try:
+            import requests
 
-        r = requests.get(url, timeout=120)
-        r.raise_for_status()
-        return r.content
-    except Exception as exc:
-        errors.append(f"requests: {exc}")
-    try:
-        import urllib.request
+            r = requests.get(url, timeout=600, headers={"User-Agent": "trilens-amr"})
+            r.raise_for_status()
+            return r.content
+        except Exception as exc:
+            errors.append(f"attempt {i + 1} requests: {exc}")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "trilens-amr"})
+            with urllib.request.urlopen(req, timeout=600) as handle:
+                return handle.read()
+        except Exception as exc:
+            errors.append(f"attempt {i + 1} urllib: {exc}")
+        time.sleep(5 * (i + 1))
+    raise SystemExit(f"cannot fetch {url}\n" + "\n".join(errors[-4:]))
 
-        with urllib.request.urlopen(url, timeout=120) as handle:
-            return handle.read()
-    except Exception as exc:
-        errors.append(f"urllib: {exc}")
-    raise SystemExit(f"cannot fetch {url}\nproxy environment: {proxies}\n" + "\n".join(errors))
+
+def list_files(release):
+    import re
+
+    html = fetch(f"{PORTAL}/{release}/").decode("utf-8", "replace")
+    return sorted(set(re.findall(r'href="([^"?/][^"]*)"', html)))
 
 
 def list_releases():
@@ -94,7 +102,15 @@ def main():
     if not a.source and not release:
         release = list_releases()[-1]
         print(f"latest release: {release}")
-    source = a.source or f"{PORTAL}/{release}/phenotype.parquet"
+    if not a.source:
+        files = list_files(release)
+        print(f"files in {release}: {files}")
+        match = [f for f in files if f.lower().startswith("phenotype") and f.lower().endswith(".parquet")]
+        if not match:
+            raise SystemExit(f"no phenotype parquet in release {release}; files are {files}")
+        source = f"{PORTAL}/{release}/{match[0]}"
+    else:
+        source = a.source
 
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
