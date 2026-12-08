@@ -131,6 +131,39 @@ If either fails, work stops and the difference is reported before anything else 
   produced by a script that reads labels and identifiers only, never a model output, and they are
   added here as an amendment before the test is run.
 
+### Amendment: the counts, added before the test is run
+
+Produced by `trilens/determinants/cabbage_prepare.py` from release **2026-07** of the portal
+(`https://ftp.ebi.ac.uk/pub/databases/amr_portal/releases/2026-07/phenotype.parquet`). The script
+reads labels and identifiers only. **No model has read this collection.** The run is the Kaggle
+notebook `cabbage counts`, version 3, because neither this session's container nor the device shell
+can reach the portal.
+
+Of 364,276 \Ecoli{} phenotype rows over 23,671 BioSamples, 11,145 rows matched a strain in Arcadia
+and 150,580 matched an isolate in the W8 external cohort, by BioSample or by SRA run. That leaves
+202,551 rows over **13,085 BioSamples**.
+
+| Drug | Isolates | Labelled | Resistant | Susceptible | Kept |
+|---|---|---|---|---|---|
+| AMP | 7,985 | 2,511 | 1,301 | 1,210 | yes |
+| CIP | 12,338 | 6,103 | 3,167 | 2,936 | yes |
+| AMC | 4,934 | 2,806 | 860 | 1,946 | yes |
+| SXT | 8,028 | 4,197 | 1,416 | 2,781 | yes |
+| GEN | 12,204 | 5,657 | 1,300 | 4,357 | yes |
+| CTX | 10,256 | 4,615 | 2,690 | 1,925 | yes |
+| CAZ | 11,007 | 5,053 | 2,487 | 2,566 | yes |
+
+All seven drugs clear the 100-resistant filter, so none is dropped. Resistant counts a phenotype of
+resistant or intermediate; susceptible counts susceptible or susceptible-dose dependent, as
+elsewhere in the paper. The isolate column counts distinct BioSamples with a row for that drug; the
+labelled column counts those whose EUCAST phenotype is one of the four values above, and the gap
+between them is rows the portal leaves empty.
+
+**What remains before the test can be read:** recall genes with the pinned AMRFinderPlus on these
+assemblies so the frozen models see features in their own space, then freeze and tag the
+configuration. Neither has been done. The counts above are the whole of what this collection has
+told us.
+
 **Second untouched test (confirmed: none).** Yu et al. 2025 cannot serve as one. Their Mendeley split
 files (opened 20 November 2026) list 5,704 E. coli genomes by BV-BRC ID, and 2,973 of them (52%)
 are Arcadia strains. For AMC, 2,710 of 2,870 are. The proposal is to drop it as an untouched test.
