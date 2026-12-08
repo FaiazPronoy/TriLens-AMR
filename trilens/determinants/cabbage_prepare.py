@@ -23,12 +23,33 @@ SUSCEPTIBLE = {"susceptible", "susceptible-dose dependent"}
 MIN_RESISTANT = 100
 
 
+def fetch(url):
+    import os
+
+    proxies = {k: v for k, v in os.environ.items() if "proxy" in k.lower()}
+    errors = []
+    try:
+        import requests
+
+        r = requests.get(url, timeout=120)
+        r.raise_for_status()
+        return r.content
+    except Exception as exc:
+        errors.append(f"requests: {exc}")
+    try:
+        import urllib.request
+
+        with urllib.request.urlopen(url, timeout=120) as handle:
+            return handle.read()
+    except Exception as exc:
+        errors.append(f"urllib: {exc}")
+    raise SystemExit(f"cannot fetch {url}\nproxy environment: {proxies}\n" + "\n".join(errors))
+
+
 def list_releases():
     import re
-    import urllib.request
 
-    with urllib.request.urlopen(PORTAL + "/") as r:
-        html = r.read().decode("utf-8", "replace")
+    html = fetch(PORTAL + "/").decode("utf-8", "replace")
     found = sorted(set(re.findall(r"(\d{4}-\d{2})/", html)))
     if not found:
         raise SystemExit("no release folders found at " + PORTAL)
@@ -52,9 +73,11 @@ def normalise(series):
 
 
 def load_phenotype(source):
-    if source.startswith("http"):
-        return pd.read_parquet(source)
-    return pd.read_parquet(Path(source))
+    if not source.startswith("http"):
+        return pd.read_parquet(Path(source))
+    import io
+
+    return pd.read_parquet(io.BytesIO(fetch(source)))
 
 
 def main():
