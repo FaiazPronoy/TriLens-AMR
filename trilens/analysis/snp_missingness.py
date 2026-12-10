@@ -118,3 +118,7 @@ def main():
     ap.add_argument("--out", default="results/snp_missingness")
     a = ap.parse_args()
     measure(a.vcf, a.sra_map, a.phenotypes, a.out)
+
+
+if __name__ == "__main__":
+    main()
