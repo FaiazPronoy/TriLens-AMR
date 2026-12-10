@@ -59,41 +59,39 @@ per-isolate calls and does not use the SNP view.
 
 ## Result
 
-Stage 1 ran on the study variant file. Sample selection returned 6,962 strains, the cohort size
-reported in the paper, which identifies the file as the one the built matrix came from.
+### Which file
 
-Measured, from `results/snp_missingness/summary.json`:
+The build records its own input in `data/processed/arcadia_v2_snp_matrix.pkl`: 2,451,184 records
+streamed, 535,439 kept, minor allele frequency cut 0.01, missing calls set to the reference. Any
+file measured here must reproduce those two counts to count as the study file. Matching the 6,962
+strains is not enough, because every variant file from the same release carries the same strains.
 
-| quantity | value |
-| --- | --- |
-| variants kept after the indel and MAF filters | 111,808 |
-| samples | 6,962 |
-| overall fraction of calls absent | 0.8678 |
-| per-variant missing rate, median | 0.9571 |
-| per-variant missing rate, 90th percentile | 0.9876 |
-| variants with more than 5 per cent missing | 111,272 of 111,808 |
-| variants with more than 20 per cent missing | 109,310 of 111,808 |
+### First attempt, on the wrong file
 
-Per strain, from `results/snp_missingness/per_sample_missingness.pkl`, the missing rate runs from
-0.8081 to 0.9869 with a median of 0.8509. No strain falls below 0.50. The absence is spread
-across the whole cohort rather than carried by a few poorly assembled strains.
+The first run used `split.vcf.gz` from the author's working folder, and a second used
+`snps.vcf.gz`. Both stream about 884,000 records and keep 111,808, so neither is the study file.
+Their numbers are kept in `results/snp_missingness_reduced_vcf/` as a record of the attempt and
+are not the stage 1 result. On that reduced file 86.78 per cent of calls were absent. That figure
+says nothing yet about the matrix the model was trained on.
 
-The gate asked for overall missingness below 1 per cent of calls. It is 86.78 per cent. The gate
-is a conjunction, so it fails on this clause alone and stage 2 runs.
+### Rule for the gene groups, fixed before the study file was read
 
-The second clause, `m_hard - m_easy`, was not computed. It needs every determinant gene mapped to
-the locus tag it sits on, and the committed files carry that mapping for 2 of the 109 determinant
-genes in `results/determinant_matrix/` (gyrA and parC, via
-`results/marker_gene_annotation/annotated_markers.csv`). A full locus tag to gene name table for
-the pangenome is not in the repository. Because the clauses are joined by and, the uncomputed
-clause cannot change the decision, which is already settled by the first. This is recorded as a
-gap in what stage 1 could measure, not as a value.
+The determinant names in `results/determinant_matrix/` do not appear in the pangenome annotation
+for acquired genes, so loci are grouped by drug class from `cds_eggNog.tsv` instead.
 
-What the number is not yet shown to mean: the reference here is a pangenome whose contigs are
-gene length, so a call can be absent because the strain does not carry that gene at all, rather
-than because the sequencing or the assembly failed. Under that reading the build does not only
-blur "not called" into "matches the reference"; it blurs "this strain does not have this gene"
-into "this strain has this gene and it matches the reference". Gene presence and absence is the
-main signal for acquired resistance, so the conflation would bear directly on the drugs that
-depend on acquired determinants. This reading is stated here as a hypothesis that stage 2 tests,
-not as a result of stage 1. Stage 1 measured how often a call is absent. It did not establish why.
+- beta-lactam: Description contains "beta-lactamase", or Preferred_name is ampC, ftsI, ompC or ompF
+- aminoglycoside: Description contains "aminoglycoside"
+- quinolone: Preferred_name is gyrA, parC, parE, marR, acrR, soxR or soxS, or Description contains
+  "quinolone" or "pentapeptide repeat"
+- folate: Description contains "dihydropteroate synthase" or "dihydrofolate reductase", or
+  Preferred_name is folP
+
+`m_hard` is the mean per-locus missing rate over beta-lactam and aminoglycoside loci, since three
+of the four large-gap drugs are beta-lactams and the fourth is gentamicin. `m_easy` is the same
+over quinolone and folate loci. A locus that falls in both sides is dropped from both. Ampicillin
+is a small-gap beta-lactam, so the beta-lactam side is not clean, and this is stated rather than
+corrected after the fact.
+
+### Study file
+
+Pending. The release archive (Zenodo record 12692732) is being read on Kaggle.
