@@ -94,4 +94,39 @@ corrected after the fact.
 
 ### Study file
 
-Pending. The release archive (Zenodo record 12692732) is being read on Kaggle.
+`filtered_output.vcf.gz` from the Arcadia release, read from the author's own copy of the release
+archive. It reproduces both recorded counts exactly, which identifies it as the file the committed
+matrix was built from:
+
+| check | build record | measured |
+| --- | --- | --- |
+| records streamed | 2,451,184 | 43,799 + 1,871,946 + 535,439 = 2,451,184 |
+| variants kept | 535,439 | 535,439 |
+| strains | 6,962 | 6,962 |
+
+Measured, from `results/snp_missingness/summary.json`:
+
+| quantity | value |
+| --- | --- |
+| overall fraction of calls absent | 0.8327 |
+| per-variant missing rate, median | 0.9410 |
+| per-variant missing rate, 90th percentile | 0.9869 |
+| per-variant missing rate, maximum | 0.9899 |
+| variants with more than 5 per cent missing | 533,056 of 535,439 |
+| variants with more than 20 per cent missing | 519,131 of 535,439 |
+| indels removed | 43,799 |
+| variants removed by the MAF cut | 1,871,946 |
+
+The gate asked for overall missingness below 1 per cent of calls. It is 83.27 per cent. The gate is
+a conjunction, so it fails on this clause alone and stage 2 runs. The second clause,
+`m_hard - m_easy`, cannot change that, and is reported separately when computed.
+
+### What this means for the figure already in the paper
+
+The paper states that 83.3 per cent of calls in our data are the reference allele. The measured
+fraction of calls that are absent is 83.27 per cent. The two agree to within 0.03 percentage
+points, which is what we would expect if the reference calls the paper counts are almost entirely
+calls that were never made and were written as the reference by `genotype_column`. On that reading
+the sentence describes the imputation, not the genotypes. This is stated as a reading that the
+numbers are consistent with, and it is checked directly in stage 2, where the rebuilt matrix keeps
+the two apart.
