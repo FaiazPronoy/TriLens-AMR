@@ -343,6 +343,31 @@ STAGES = {
             ),
         ],
     ),
+    "stage20_snp_missingness": dict(
+        title="How often a genotype call fails, before it is read as a reference call",
+        about="Stage 1 of W19. The SNP build turns an absent or negative genotype call into a "
+        "reference call, so the built matrix cannot tell 'not called' from 'matches the reference'. "
+        "This streams the same variant file with the same indel and MAF filters and records, per "
+        "variant, how many calls were absent before that substitution. It builds no matrix. The "
+        "kept-variant count is the check that this is the same file the matrix was built from.\n\n"
+        "**Add Input: the dataset `raw-data`.** This notebook reads `non_silent.vcf`, "
+        "`SRA_to_genome_name.csv` and `phenotype_matrix_08302024.csv` from it, not from trilens-data.",
+        gpu=CPU,
+        cpu=True,
+        data=False,
+        needs=[],
+        writes=["snp_missingness"],
+        steps=[
+            step(
+                "Measure missingness",
+                "step31_measure_snp_missingness "
+                "--vcf /kaggle/input/raw-data/non_silent.vcf "
+                "--sra-map /kaggle/input/raw-data/SRA_to_genome_name.csv "
+                "--phenotypes /kaggle/input/raw-data/phenotype_matrix_08302024.csv",
+                "snp_missingness/summary.json",
+            ),
+        ],
+    ),
     "stage10_metadata_floor": dict(
         title="Metadata and assembly floor",
         about="Models on metadata and assembly statistics alone, on every split.",
