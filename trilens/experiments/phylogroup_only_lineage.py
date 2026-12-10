@@ -1,6 +1,7 @@
 import csv
 import json
 import os
+from pathlib import Path
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -8,7 +9,7 @@ from sklearn.metrics import average_precision_score
 from sklearn.preprocessing import OneHotEncoder
 from xgboost import XGBClassifier
 
-ROOT = "/home/claude/trilens-amr"
+ROOT = str(Path(__file__).resolve().parents[2])
 OUT = os.path.join(ROOT, "results/phylogroup_only_lineage")
 DRUGS = ["AMP", "CIP", "AMC", "SXT", "GEN", "CTX", "CAZ"]
 LABELLED = {"1.0", "0.0", "1", "0"}
