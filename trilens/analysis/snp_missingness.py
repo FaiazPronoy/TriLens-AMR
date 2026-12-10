@@ -18,6 +18,8 @@ import pandas as pd
 
 from trilens.data.snp_matrix_from_vcf import MIN_MAF, PROGRESS_INTERVAL, select_samples
 
+EQUIVALENCE_CHECK_VARIANTS = 5000
+
 
 def missing_mask(genotypes, indices):
     """True where the call is absent or negative, i.e. where the build writes a 0."""
@@ -60,16 +62,12 @@ def measure(vcf_path, sra_map_path, pheno_path, out_dir, min_maf=MIN_MAF):
             continue
         # The same MAF filter the build applies, computed the same way, so the
         # variant set measured here is the variant set the model sees.
-        miss = missing_mask(v.genotypes, indices)
-        col = np.zeros(n, dtype=np.int8)
-        for k, i in enumerate(indices):
-            g = v.genotypes[i]
-            if g is None:
-                continue
-            allele = g[0]
-            if allele is None or allele < 0:
-                continue
-            col[k] = allele
+        alleles = v.genotype.array()[indices, 0]
+        miss = alleles < 0
+        col = np.where(miss, 0, alleles).astype(np.int8)
+        if n_streamed <= EQUIVALENCE_CHECK_VARIANTS:
+            if not np.array_equal(miss, missing_mask(v.genotypes, indices)):
+                raise SystemExit(f"vectorised read disagrees with the build's rule at record {n_streamed}")
         n_ref = int((col == 0).sum())
         n_alt = int((col > 0).sum())
         if min(n_ref, n_alt) / n < min_maf:

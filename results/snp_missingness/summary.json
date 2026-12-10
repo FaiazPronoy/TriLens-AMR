@@ -1,0 +1,13 @@
+{
+ "n_samples": 6962,
+ "n_variants_kept": 111808,
+ "n_indels_removed": 19167,
+ "n_low_maf_removed": 753174,
+ "overall_missing_fraction": 0.86784811688096,
+ "variant_missing_rate_mean": 0.86784811688096,
+ "variant_missing_rate_median": 0.9570525711002585,
+ "variant_missing_rate_p90": 0.9876472278081011,
+ "variant_missing_rate_max": 0.9899454179833381,
+ "variants_over_5pc_missing": 111272,
+ "variants_over_20pc_missing": 109310
+}

@@ -59,4 +59,41 @@ per-isolate calls and does not use the SNP view.
 
 ## Result
 
-To be filled once run. Reported whichever way it comes out.
+Stage 1 ran on the study variant file. Sample selection returned 6,962 strains, the cohort size
+reported in the paper, which identifies the file as the one the built matrix came from.
+
+Measured, from `results/snp_missingness/summary.json`:
+
+| quantity | value |
+| --- | --- |
+| variants kept after the indel and MAF filters | 111,808 |
+| samples | 6,962 |
+| overall fraction of calls absent | 0.8678 |
+| per-variant missing rate, median | 0.9571 |
+| per-variant missing rate, 90th percentile | 0.9876 |
+| variants with more than 5 per cent missing | 111,272 of 111,808 |
+| variants with more than 20 per cent missing | 109,310 of 111,808 |
+
+Per strain, from `results/snp_missingness/per_sample_missingness.pkl`, the missing rate runs from
+0.8081 to 0.9869 with a median of 0.8509. No strain falls below 0.50. The absence is spread
+across the whole cohort rather than carried by a few poorly assembled strains.
+
+The gate asked for overall missingness below 1 per cent of calls. It is 86.78 per cent. The gate
+is a conjunction, so it fails on this clause alone and stage 2 runs.
+
+The second clause, `m_hard - m_easy`, was not computed. It needs every determinant gene mapped to
+the locus tag it sits on, and the committed files carry that mapping for 2 of the 109 determinant
+genes in `results/determinant_matrix/` (gyrA and parC, via
+`results/marker_gene_annotation/annotated_markers.csv`). A full locus tag to gene name table for
+the pangenome is not in the repository. Because the clauses are joined by and, the uncomputed
+clause cannot change the decision, which is already settled by the first. This is recorded as a
+gap in what stage 1 could measure, not as a value.
+
+What the number is not yet shown to mean: the reference here is a pangenome whose contigs are
+gene length, so a call can be absent because the strain does not carry that gene at all, rather
+than because the sequencing or the assembly failed. Under that reading the build does not only
+blur "not called" into "matches the reference"; it blurs "this strain does not have this gene"
+into "this strain has this gene and it matches the reference". Gene presence and absence is the
+main signal for acquired resistance, so the conflation would bear directly on the drugs that
+depend on acquired determinants. This reading is stated here as a hypothesis that stage 2 tests,
+not as a result of stage 1. Stage 1 measured how often a call is absent. It did not establish why.
