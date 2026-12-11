@@ -1,5 +1,7 @@
 # TriLens-AMR
 
+[![tests](https://github.com/FaiazPronoy/TriLens-AMR/actions/workflows/tests.yml/badge.svg)](https://github.com/FaiazPronoy/TriLens-AMR/actions/workflows/tests.yml)
+
 Predicting antibiotic resistance from bacterial genomes, and measuring what such a prediction is
 really worth when the test strains are not relatives of the training strains.
 
@@ -68,6 +70,7 @@ precision on its own. Removing that effect leaves a true gap of 0.118.
 | `docs/` | the pre-registration documents, how to add a new experiment, and the old-to-new name map |
 | `thesis/` | the undergraduate thesis |
 | `tests/` | the test suite |
+| `.github/workflows/` | continuous integration: the test suite and ruff on every push |
 | `data/` | not in git; see `data/README.md` for what goes here |
 
 Inside `trilens/`:
