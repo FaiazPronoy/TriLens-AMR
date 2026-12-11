@@ -3,7 +3,7 @@
 Predicting antibiotic resistance from bacterial genomes, and measuring what such a prediction is
 really worth when the test strains are not relatives of the training strains.
 
-This repository holds the full code, the committed results and the manuscript for a study of 6,962
+This repository holds the full code and the committed results for a study of 6,962
 *Escherichia coli* genomes and 7 antibiotics. It also holds the undergraduate thesis the work grew
 out of.
 
@@ -61,12 +61,11 @@ precision on its own. Removing that effect leaves a true gap of 0.118.
 | Folder | What is in it |
 |---|---|
 | `trilens/` | the library: data loading, models, splits, experiments, analysis |
-| `pipeline/` | 30 numbered steps, in the order the paper reports them |
+| `pipeline/` | 30 numbered steps, in the order the study reports them |
 | `configs/` | Hydra configuration, one file per experiment |
 | `results/` | every committed result table, one folder per run |
 | `kaggle/` | notebooks that run the whole pipeline on free Kaggle GPUs |
 | `docs/` | the pre-registration documents, how to add a new experiment, and the old-to-new name map |
-| `paper/` | the manuscript |
 | `thesis/` | the undergraduate thesis |
 | `tests/` | the test suite |
 | `data/` | not in git; see `data/README.md` for what goes here |
@@ -221,16 +220,16 @@ The test suite is 208 tests. Most need no data: they build a small synthetic inp
 split logic, the metrics, the matrix rebuild, the determinant parsing and the Kaggle notebooks.
 Three of them read `data/processed/`, and skip with a message when it is not there.
 
-## The paper and the thesis
+## The thesis and the pre-registrations
 
 | Folder | What it is |
 |---|---|
-| `paper/` | the manuscript, written for NAR Genomics and Bioinformatics |
 | `thesis/` | the undergraduate thesis, BRAC University, August 2026 |
 | `docs/preregistration/` | the pre-registration documents for W6 to W14 |
 
-Where the thesis and the paper disagree, the paper is the corrected version. The presence/absence
-matrix was rebuilt, the lineage holdout was added and the pre-registered experiments came later.
+Where the thesis and the committed results disagree, the results in `results/` are the corrected
+version. The presence/absence matrix was rebuilt, the lineage holdout was added and the
+pre-registered experiments came later.
 
 ## Data
 
@@ -241,8 +240,7 @@ each source and every file the pipeline builds from it.
 
 ## Citing this work
 
-`CITATION.cff` holds the machine-readable citation. The paper is the reference to cite once it is
-published.
+`CITATION.cff` holds the machine-readable citation for this code and its results.
 
 ## Licence
 

@@ -1,11 +1,11 @@
 # thesis/
 
 The undergraduate thesis this work grew out of, submitted at BRAC University in August 2026. It is
-kept here because the paper in `paper/` reuses its figures and much of its method description.
+kept here as the record of the work this repository's code and results came out of.
 
-The thesis reports the earlier numbers. Where the two differ, the paper is the corrected version:
-the presence/absence matrix was rebuilt, the lineage holdout was added, and the pre-registered
-experiments W6 to W14 came later.
+The thesis reports the earlier numbers. Where it differs from `results/`, the committed results are
+the corrected version: the presence/absence matrix was rebuilt, the lineage holdout was added, and
+the pre-registered experiments W6 to W14 came later.
 
 ## Layout
 
