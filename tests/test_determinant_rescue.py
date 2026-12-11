@@ -10,7 +10,7 @@ import trilens.experiments.determinant_rescue as rr
 def data(monkeypatch):
     monkeypatch.setitem(rr.XGB, "n_estimators", 40)
     rng = np.random.default_rng(0)
-    n = 600
+    n = 2400
     st = np.array([str(i % 40) if i % 17 else None for i in range(n)], dtype=object)
     pa = rng.integers(0, 2, (n, 30)).astype(np.uint8)
     esbl = rng.integers(0, 2, n)
