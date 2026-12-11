@@ -1,0 +1,97 @@
+{
+ "raw_gap_vs_n_resistant": {
+  "rho": -0.8929,
+  "p": 0.0068
+ },
+ "raw_gap_vs_prev_test": {
+  "rho": -0.9643,
+  "p": 0.0005
+ },
+ "adj_gap_vs_n_resistant": {
+  "rho": -0.6429,
+  "p": 0.1194
+ },
+ "adj_gap_vs_prev_test": {
+  "rho": -0.7857,
+  "p": 0.0362
+ },
+ "table": [
+  {
+   "antibiotic": "AMP",
+   "group": "small",
+   "n_resistant": 300,
+   "prev_test": 0.428,
+   "pr_auc_random": 0.9431,
+   "pr_auc_holdout": 0.9074,
+   "pr_auc_matched": 0.9296,
+   "raw_gap": 0.0357,
+   "adj_gap": 0.0135
+  },
+  {
+   "antibiotic": "CIP",
+   "group": "small",
+   "n_resistant": 132,
+   "prev_test": 0.1446,
+   "pr_auc_random": 0.975,
+   "pr_auc_holdout": 0.9183,
+   "pr_auc_matched": 0.9493,
+   "raw_gap": 0.0567,
+   "adj_gap": 0.0257
+  },
+  {
+   "antibiotic": "SXT",
+   "group": "small",
+   "n_resistant": 142,
+   "prev_test": 0.2747,
+   "pr_auc_random": 0.8423,
+   "pr_auc_holdout": 0.8011,
+   "pr_auc_matched": 0.8175,
+   "raw_gap": 0.0412,
+   "adj_gap": 0.0248
+  },
+  {
+   "antibiotic": "AMC",
+   "group": "large",
+   "n_resistant": 145,
+   "prev_test": 0.2685,
+   "pr_auc_random": 0.7539,
+   "pr_auc_holdout": 0.5025,
+   "pr_auc_matched": 0.5645,
+   "raw_gap": 0.2514,
+   "adj_gap": 0.1894
+  },
+  {
+   "antibiotic": "GEN",
+   "group": "large",
+   "n_resistant": 38,
+   "prev_test": 0.0416,
+   "pr_auc_random": 0.7093,
+   "pr_auc_holdout": 0.2557,
+   "pr_auc_matched": 0.47,
+   "raw_gap": 0.4536,
+   "adj_gap": 0.2393
+  },
+  {
+   "antibiotic": "CTX",
+   "group": "large",
+   "n_resistant": 71,
+   "prev_test": 0.0879,
+   "pr_auc_random": 0.9043,
+   "pr_auc_holdout": 0.6465,
+   "pr_auc_matched": 0.7522,
+   "raw_gap": 0.2578,
+   "adj_gap": 0.1521
+  },
+  {
+   "antibiotic": "CAZ",
+   "group": "large",
+   "n_resistant": 43,
+   "prev_test": 0.0471,
+   "pr_auc_random": 0.8231,
+   "pr_auc_holdout": 0.4863,
+   "pr_auc_matched": 0.6417,
+   "raw_gap": 0.3368,
+   "adj_gap": 0.1814
+  }
+ ]
+}
