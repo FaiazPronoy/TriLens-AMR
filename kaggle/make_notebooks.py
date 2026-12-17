@@ -343,6 +343,55 @@ STAGES = {
             ),
         ],
     ),
+    "stage22_lineage_and_gate": dict(
+        title="The lineage stack and the gate weights, and nothing else",
+        about="The shortest path to two things: the per-strain holdout scores that the three-arm "
+        "comparison needs, and the gate weights that Table IX reports. It runs the classical arm on "
+        "both splits because the lineage stacking step and the random-split neural run each need one, "
+        "the neural branches on both splits, and the lineage stacking. It skips TabNet, the PCA "
+        "baseline, SHAP, the Giessen transfer, the phylogroup split and the standard-attention arm, "
+        "which the rest of the pipeline needs but these two outputs do not.\n\n"
+        "Every step writes the output zip as soon as it finishes, and again every 20 minutes inside a "
+        "long step, so a session that runs out of time keeps what it has. Running the notebook again "
+        "skips the steps whose outputs are already there.",
+        gpu=GPU,
+        needs=["stage01_gene_presence_matrix"],
+        resume=True,
+        writes=[
+            "classical_stack_lineage",
+            "classical_stack_random",
+            "trilens_neural_lineage",
+            "trilens_stack_random",
+            "trilens_stack_lineage",
+        ],
+        steps=[
+            step(
+                "Classical arm, lineage holdout",
+                "step09_train_classical_stack --split lineage",
+                "classical_stack_lineage/predictions_saved.npz",
+            ),
+            step(
+                "Classical arm, random split",
+                "step09_train_classical_stack --split random",
+                "classical_stack_random/predictions_saved.npz",
+            ),
+            step(
+                "Neural branches, lineage holdout",
+                "step11_train_trilens_stack --split lineage",
+                "trilens_neural_lineage/predictions_saved.npz",
+            ),
+            step(
+                "Neural branches and gate, random split",
+                "step11_train_trilens_stack --split random",
+                "trilens_stack_random/predictions_saved.npz",
+            ),
+            step(
+                "Stack neural and classical, lineage holdout",
+                "step13_stack_neural_and_classical --split lineage",
+                "trilens_stack_lineage/predictions_saved.npz",
+            ),
+        ],
+    ),
     "stage21_published_baselines": dict(
         title="The stack against a determinant rule and a sparse linear model, on the same strains",
         about="The holdout number in the paper is the stack's, measured on every holdout strain. A rule and a "
@@ -352,7 +401,7 @@ STAGES = {
         "environment.json beside the result.",
         gpu=CPU,
         cpu=True,
-        needs=["stage01_gene_presence_matrix", "stage08_analysis", "stage11_determinant_rescue"],
+        needs=["stage01_gene_presence_matrix", "stage22_lineage_and_gate", "stage11_determinant_rescue"],
         writes=["published_baselines"],
         steps=[
             step(
