@@ -71,6 +71,7 @@ precision on its own. Removing that effect leaves a true gap of 0.118.
 | `thesis/` | the undergraduate thesis |
 | `tests/` | the test suite |
 | `.github/workflows/` | continuous integration: the test suite and ruff on every push |
+| `results/manifest.json` | SHA-256 of every committed result file, and which runs record their configuration |
 | `data/` | not in git; see `data/README.md` for what goes here |
 
 Inside `trilens/`:
@@ -244,6 +245,20 @@ each source and every file the pipeline builds from it.
 ## Citing this work
 
 `CITATION.cff` holds the machine-readable citation for this code and its results.
+
+## Provenance
+
+`results/manifest.json` records a SHA-256 for every committed result file, so a reader can
+check that the numbers in the paper come from the files in this repository and that those
+files have not changed. Rebuild it with:
+
+    python -m trilens.analysis.result_manifest
+
+New runs should call `trilens.utils.provenance.write(out_dir, inputs=[...])`, which writes an
+`environment.json` beside the results holding the commit SHA, whether the tree was clean, the
+Python version and the versions of the ten libraries the results depend on. Library versions
+matter here: the pinned xgboost and a later release do not give identical output on small
+synthetic data, so a result without a recorded environment cannot be reproduced exactly.
 
 ## Licence
 
