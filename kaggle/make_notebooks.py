@@ -343,6 +343,25 @@ STAGES = {
             ),
         ],
     ),
+    "stage21_published_baselines": dict(
+        title="The stack against a determinant rule and a sparse linear model, on the same strains",
+        about="The holdout number in the paper is the stack's, measured on every holdout strain. A rule and a "
+        "sparse linear model on determinant calls can only be scored where a strain has calls, so the three "
+        "cannot be compared until they are scored on one population. This restricts all three to the lineage "
+        "holdout strains that every arm covers and reports nAP per drug on that one set. It writes "
+        "environment.json beside the result.",
+        gpu=CPU,
+        cpu=True,
+        needs=["stage01_gene_presence_matrix", "stage08_analysis", "stage11_determinant_rescue"],
+        writes=["published_baselines"],
+        steps=[
+            step(
+                "Three arms, one population",
+                "step32_compare_published_baselines",
+                "published_baselines/verdict.json",
+            ),
+        ],
+    ),
     "stage20_snp_missingness": dict(
         title="How often a genotype call fails, before it is read as a reference call",
         about="Stage 1 of W19. The SNP build turns an absent or negative genotype call into a "
