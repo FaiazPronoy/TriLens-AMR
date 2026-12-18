@@ -28,6 +28,7 @@ STAGES = {
         gpu=CPU,
         needs=[],
         writes=["gene_presence_rebuild"],
+        cpu=True,
         steps=[
             step(
                 "Find the PLINK files",
@@ -401,7 +402,8 @@ STAGES = {
         "environment.json beside the result.",
         gpu=CPU,
         cpu=True,
-        needs=["stage01_gene_presence_matrix", "stage22_lineage_and_gate", "stage11_determinant_rescue"],
+        needs=["stage22_lineage_and_gate"],
+        data=False,
         writes=["published_baselines"],
         steps=[
             step(
