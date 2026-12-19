@@ -286,6 +286,58 @@ def main():
         )
     missed_table = pd.DataFrame(missed_rows)
     in_wide = sum(1 for i in missed if i in wide_index)
+
+    wide_acq = pd.read_csv(wide / "acquired.csv", index_col=0)
+    wide_pt = pd.read_csv(wide / "point.csv", index_col=0).reindex(wide_acq.index, fill_value=0)
+    wide_calls = pd.concat([wide_acq, wide_pt], axis=1)
+    wide_refit = fit_l1(wide_calls, labels, train_idx, list(stack.index), AB)
+    wide_rows, wide_long = [], []
+    for drug in AB:
+        idx = list(stack.index)
+        frame = pd.DataFrame(
+            {
+                "y": labels[drug].reindex(idx),
+                "stack": stack[drug].reindex(idx),
+                "sparse": wide_refit[drug].reindex(idx),
+                "st": labels["st"].reindex(idx),
+            }
+        ).dropna(subset=["y", "stack"])
+        unscored = int(frame["sparse"].isna().sum())
+        scored = frame.dropna(subset=["sparse"])
+        r = int(scored["y"].sum())
+        wide_rows.append(
+            dict(
+                drug=drug,
+                n=int(len(scored)),
+                resistant=r,
+                unscored=unscored,
+                meets_floor=bool(r >= 25),
+                stack_nap=(
+                    nap(scored["y"].to_numpy(float), scored["stack"].to_numpy(float))
+                    if r >= 25
+                    else float("nan")
+                ),
+                sparse_nap=(
+                    nap(scored["y"].to_numpy(float), scored["sparse"].to_numpy(float))
+                    if r >= 25
+                    else float("nan")
+                ),
+            )
+        )
+        if r >= 25:
+            part = scored.copy()
+            part["drug"] = drug
+            wide_long.append(part)
+    wide_table = pd.DataFrame(wide_rows)
+    floor_drugs = [r["drug"] for r in wide_rows if r["meets_floor"]]
+    wide_interval = bootstrap_delta(pd.concat(wide_long), floor_drugs, "stack", "sparse")
+    wide_delta = float(wide_table.stack_nap.mean() - wide_table.sparse_nap.mean())
+    if wide_interval["ci_low"] > 0:
+        wide_reading = "the stack is better on the whole holdout"
+    elif wide_interval["ci_high"] < 0:
+        wide_reading = "the sparse model is better on the whole holdout"
+    else:
+        wide_reading = "neither is better on the whole holdout"
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / "published_baselines.csv", index=False)
@@ -294,6 +346,7 @@ def main():
     parity.to_csv(out / "l1_same_database.csv", index=False)
     whole.to_csv(out / "whole_holdout.csv", index=False)
     missed_table.to_csv(out / "narrow_catalogue_misses.csv", index=False)
+    wide_table.to_csv(out / "wide_catalogue_whole_holdout.csv", index=False)
     means = {c: float(table[c].mean()) for c in ("stack_nap", "rule_nap", "l1_nap")}
     verdict = dict(
         population="lineage holdout test strains that every arm scores",
@@ -347,6 +400,16 @@ def main():
             also_in_the_wide_catalogue=int(in_wide),
             absent_from_both=int(len(missed) - in_wide),
         ),
+        wide_catalogue_whole_holdout=dict(
+            drugs_meeting_floor=len(floor_drugs),
+            strains=int(wide_table.n.max()),
+            unscored=int(wide_table.unscored.max()),
+            stack=float(wide_table.stack_nap.mean()),
+            sparse=float(wide_table.sparse_nap.mean()),
+            delta=wide_delta,
+            **wide_interval,
+            reading=wide_reading,
+        ),
     )
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
     write_provenance(
@@ -394,6 +457,15 @@ def main():
           f"answerable {m['answerable']}")
     print(f"   of these strains, {m['also_in_the_wide_catalogue']} are in the wide catalogue "
           f"and {m['absent_from_both']} are in neither")
+    print()
+    print("G. the wide-catalogue sparse model against the stack, whole holdout")
+    print(wide_table.to_string(index=False))
+    g = verdict["wide_catalogue_whole_holdout"]
+    print(f"   drugs meeting the floor {g['drugs_meeting_floor']} of 7   "
+          f"strains {g['strains']}   unscored {g['unscored']}")
+    print(f"   stack {g['stack']:.4f}   sparse {g['sparse']:.4f}   delta {g['delta']:.4f}")
+    print(f"   95% CI [{g['ci_low']:.4f}, {g['ci_high']:.4f}]  rounds {g['rounds']}")
+    print(f"   reading: {g['reading']}")
 
 
 if __name__ == "__main__":
