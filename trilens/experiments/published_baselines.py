@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 
 from trilens.experiments.external_cohort import RULES
@@ -36,6 +37,62 @@ def load_stack(path):
     with np.load(path, allow_pickle=True) as d:
         names = [str(x) for x in d["antibiotic_names"]]
         return pd.DataFrame(d["test_ens_probs"], index=[int(i) for i in d["test_indices"]], columns=names)
+
+
+def bootstrap_delta(frame, drugs, a_col, b_col, rounds=2000, seed=42):
+    rng = np.random.default_rng(seed)
+    clusters = frame["st"].fillna("unknown").to_numpy()
+    unique = np.unique(clusters)
+    members = {c: np.flatnonzero(clusters == c) for c in unique}
+    deltas = []
+    for _ in range(rounds):
+        drawn = rng.choice(unique, size=unique.size, replace=True)
+        rows = np.concatenate([members[c] for c in drawn])
+        sample = frame.iloc[rows]
+        per_drug = []
+        for drug in drugs:
+            part = sample[sample.drug == drug]
+            y = part["y"].to_numpy(float)
+            if y.size == 0:
+                continue
+            a, b = nap(y, part[a_col].to_numpy(float)), nap(y, part[b_col].to_numpy(float))
+            if not (np.isnan(a) or np.isnan(b)):
+                per_drug.append(a - b)
+        if per_drug:
+            deltas.append(float(np.mean(per_drug)))
+    if not deltas:
+        return dict(rounds=0, ci_low=float("nan"), ci_high=float("nan"))
+    return dict(
+        rounds=len(deltas),
+        ci_low=float(np.percentile(deltas, 2.5)),
+        ci_high=float(np.percentile(deltas, 97.5)),
+    )
+
+
+def fit_l1(calls, labels, train_idx, test_idx, drugs, min_carriers=5, c=1.0):
+    index = [int(i) for i in calls.index]
+    position = {s: i for i, s in enumerate(index)}
+    X = calls.to_numpy(np.float64)
+    train_rows = np.array([position[s] for s in train_idx if s in position])
+    test_rows = np.array([position[s] for s in test_idx if s in position])
+    out = {}
+    for drug in drugs:
+        y = labels[drug].reindex(index).to_numpy(float)
+        tr = train_rows[~np.isnan(y[train_rows])] if train_rows.size else train_rows
+        scores = pd.Series(np.nan, index=[index[i] for i in test_rows], dtype=float)
+        if tr.size < 50 or np.unique(y[tr]).size < 2:
+            out[drug] = scores
+            continue
+        carriers = X[tr].sum(0)
+        use = np.flatnonzero(carriers >= min_carriers)
+        if use.size == 0:
+            out[drug] = scores
+            continue
+        model = LogisticRegression(penalty="l1", C=c, solver="liblinear", max_iter=2000)
+        model.fit(X[tr][:, use], y[tr])
+        scores[:] = model.predict_proba(X[test_rows][:, use])[:, 1]
+        out[drug] = scores
+    return pd.DataFrame(out)
 
 
 def load_rule(determinant_dir):
@@ -97,9 +154,89 @@ def main():
         )
 
     table = pd.DataFrame(rows)
+
+    st = labels["st"]
+    long = []
+    for drug in AB:
+        shared = stack.index.intersection(rule.index).intersection(l1.index)
+        part = pd.DataFrame(
+            {
+                "y": labels[drug].reindex(shared),
+                "stack": stack[drug].reindex(shared),
+                "rule": rule[drug].reindex(shared),
+                "st": st.reindex(shared),
+            }
+        ).dropna(subset=["y", "stack", "rule"])
+        part["drug"] = drug
+        long.append(part)
+    interval = bootstrap_delta(pd.concat(long), AB, "stack", "rule")
+
+    covered = set(int(i) for i in rule.index)
+    inside = [i for i in stack.index if i in covered]
+    outside = [i for i in stack.index if i not in covered]
+    split_rows = []
+    for name, idx in (("covered", inside), ("outside", outside)):
+        for drug in AB:
+            y = labels[drug].reindex(idx)
+            s_ = stack[drug].reindex(idx)
+            frame = pd.DataFrame({"y": y, "s": s_}).dropna()
+            split_rows.append(
+                dict(
+                    population=name,
+                    drug=drug,
+                    n=int(len(frame)),
+                    resistant=int(frame["y"].sum()),
+                    stack_nap=nap(frame["y"].to_numpy(float), frame["s"].to_numpy(float)),
+                )
+            )
+    split = pd.DataFrame(split_rows)
+
+    outside_rows = []
+    for drug in AB:
+        y = labels[drug].reindex(outside)
+        frame = pd.DataFrame({"y": y, "stack": stack[drug].reindex(outside), "l1": l1[drug].reindex(outside)})
+        frame = frame.dropna(subset=["y", "stack"])
+        y_arr = frame["y"].to_numpy(float)
+        l1_vals = frame["l1"].to_numpy(float)
+        distinct = int(np.unique(l1_vals[~np.isnan(l1_vals)]).size)
+        outside_rows.append(
+            dict(
+                drug=drug,
+                n=int(len(frame)),
+                resistant=int(y_arr.sum()),
+                stack_nap=nap(y_arr, frame["stack"].to_numpy(float)),
+                l1_distinct_scores=distinct,
+                l1_nap=nap(y_arr, l1_vals) if distinct > 1 else float("nan"),
+                rule_nap=float("nan"),
+            )
+        )
+    outside_table = pd.DataFrame(outside_rows)
+
+    with np.load(stack_path, allow_pickle=True) as d:
+        train_idx = [int(i) for i in d["train_indices"]]
+    acquired = pd.read_csv(find(a.determinant_dir) / "acquired.csv", index_col=0)
+    point = pd.read_csv(find(a.determinant_dir) / "point.csv", index_col=0).reindex(acquired.index, fill_value=0)
+    same_db = pd.concat([acquired, point], axis=1)
+    refit = fit_l1(same_db, labels, train_idx, list(stack.index), AB)
+    parity_rows = []
+    for drug in AB:
+        shared = stack.index.intersection(rule.index).intersection(refit.index)
+        frame = pd.DataFrame({"y": labels[drug].reindex(shared), "s": refit[drug].reindex(shared)}).dropna()
+        parity_rows.append(
+            dict(
+                drug=drug,
+                n=int(len(frame)),
+                resistant=int(frame["y"].sum()),
+                l1_same_db_nap=nap(frame["y"].to_numpy(float), frame["s"].to_numpy(float)),
+            )
+        )
+    parity = pd.DataFrame(parity_rows)
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / "published_baselines.csv", index=False)
+    split.to_csv(out / "stack_covered_vs_outside.csv", index=False)
+    outside_table.to_csv(out / "arms_outside_coverage.csv", index=False)
+    parity.to_csv(out / "l1_same_database.csv", index=False)
     means = {c: float(table[c].mean()) for c in ("stack_nap", "rule_nap", "l1_nap")}
     verdict = dict(
         population="lineage holdout test strains that every arm scores",
@@ -107,6 +244,24 @@ def main():
         mean=means,
         best=max(means, key=means.get),
         per_drug={r["drug"]: {k: r[k] for k in ("n", "resistant", "stack_nap", "rule_nap", "l1_nap")} for r in rows},
+        stack_minus_rule=dict(
+            delta=means["stack_nap"] - means["rule_nap"],
+            **interval,
+            passes=bool(
+                means["stack_nap"] - means["rule_nap"] >= 0.05 and interval["ci_low"] > 0
+            ),
+        ),
+        stack_by_coverage={
+            name: float(split[split.population == name].stack_nap.mean()) for name in ("covered", "outside")
+        },
+        outside_coverage=dict(
+            strains=int(outside_table.n.max()),
+            stack_nap=float(outside_table.stack_nap.mean()),
+            l1_nap=float(outside_table.l1_nap.mean()),
+            l1_distinct_scores=int(outside_table.l1_distinct_scores.max()),
+            rule="cannot score: every strain without a call is predicted susceptible",
+        ),
+        l1_same_database=float(parity.l1_same_db_nap.mean()),
     )
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
     write_provenance(
@@ -118,6 +273,23 @@ def main():
     print()
     for k, v in means.items():
         print(f"mean {k:10s} {v:.4f}")
+    print()
+    print("A. stack minus rule")
+    print(f"   delta {verdict['stack_minus_rule']['delta']:.4f}  "
+          f"95% CI [{interval['ci_low']:.4f}, {interval['ci_high']:.4f}]  "
+          f"rounds {interval['rounds']}  passes {verdict['stack_minus_rule']['passes']}")
+    print()
+    print("B. the stack on each population")
+    print(split.to_string(index=False))
+    print(f"   mean covered {verdict['stack_by_coverage']['covered']:.4f}   "
+          f"mean outside {verdict['stack_by_coverage']['outside']:.4f}")
+    print()
+    print("C. arms outside catalogue coverage")
+    print(outside_table.to_string(index=False))
+    print()
+    print("D. the sparse model on the rule's own database")
+    print(parity.to_string(index=False))
+    print(f"   mean {verdict['l1_same_database']:.4f}  against {means['l1_nap']:.4f} on the larger database")
 
 
 if __name__ == "__main__":

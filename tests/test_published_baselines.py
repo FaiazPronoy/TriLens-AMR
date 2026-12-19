@@ -56,3 +56,37 @@ def test_the_step_refuses_clearly_when_the_stack_predictions_are_absent(tmp_path
     )
     assert r.returncode != 0
     assert "is missing" in r.stderr
+
+
+def test_bootstrap_interval_brackets_a_known_gap():
+    from trilens.experiments.published_baselines import bootstrap_delta
+
+    rng = np.random.default_rng(0)
+    n = 400
+    y = rng.integers(0, 2, n).astype(float)
+    frame = pd.DataFrame(
+        {
+            "y": y,
+            "good": y * 0.8 + rng.random(n) * 0.2,
+            "poor": rng.random(n),
+            "st": [f"ST{i % 40}" for i in range(n)],
+            "drug": "AMP",
+        }
+    )
+    out = bootstrap_delta(frame, ["AMP"], "good", "poor", rounds=200, seed=1)
+    assert out["rounds"] == 200
+    assert out["ci_low"] > 0
+    assert out["ci_low"] < out["ci_high"]
+
+
+def test_refit_returns_one_score_per_test_strain():
+    from trilens.experiments.published_baselines import fit_l1
+
+    rng = np.random.default_rng(2)
+    index = list(range(300))
+    calls = pd.DataFrame(rng.integers(0, 2, (300, 12)), index=index, columns=[f"g{i}" for i in range(12)])
+    labels = pd.DataFrame({"AMP": (calls["g0"] + rng.random(300) > 1.0).astype(float)}, index=index)
+    scores = fit_l1(calls, labels, list(range(220)), list(range(220, 300)), ["AMP"])
+    assert list(scores.index) == list(range(220, 300))
+    assert scores["AMP"].notna().all()
+    assert scores["AMP"].between(0, 1).all()
