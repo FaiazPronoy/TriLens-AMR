@@ -1,0 +1,13 @@
+{
+  "gate_tensor": "/home/claude/trilens-amr/results/trilens_stack_random/gate_weights_test.npz",
+  "shape": [
+    1045,
+    7,
+    3
+  ],
+  "lens_order": [
+    "Lens A",
+    "Lens B",
+    "Lens C"
+  ]
+}
