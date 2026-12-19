@@ -214,6 +214,7 @@ def main():
 
     with np.load(stack_path, allow_pickle=True) as d:
         train_idx = [int(i) for i in d["train_indices"]]
+    wide = find("results/determinant_matrix_bvbrc")
     acquired = pd.read_csv(find(a.determinant_dir) / "acquired.csv", index_col=0)
     point = pd.read_csv(find(a.determinant_dir) / "point.csv", index_col=0).reindex(acquired.index, fill_value=0)
     same_db = pd.concat([acquired, point], axis=1)
@@ -231,12 +232,68 @@ def main():
             )
         )
     parity = pd.DataFrame(parity_rows)
+
+    scorable = set(int(i) for i in same_db.index)
+    can = [i for i in stack.index if i in scorable]
+    cannot = [i for i in stack.index if i not in scorable]
+    whole_rows = []
+    for drug in AB:
+        y_can = labels[drug].reindex(can)
+        f_can = pd.DataFrame({"y": y_can, "stack": stack[drug].reindex(can),
+                              "l1": refit[drug].reindex(can)}).dropna()
+        y_not = labels[drug].reindex(cannot)
+        f_not = pd.DataFrame({"y": y_not, "stack": stack[drug].reindex(cannot)}).dropna()
+        all_idx = list(stack.index)
+        y_all = labels[drug].reindex(all_idx)
+        s_all = stack[drug].reindex(all_idx)
+        l_all = refit[drug].reindex(all_idx)
+        f_all = pd.DataFrame({"y": y_all, "stack": s_all, "l1": l_all}).dropna(subset=["y", "stack"])
+        filled = f_all["l1"].fillna(f_all["y"].mean())
+        whole_rows.append(
+            dict(
+                drug=drug,
+                n_scorable=int(len(f_can)),
+                n_unscorable=int(len(f_not)),
+                stack_scorable=nap(f_can["y"].to_numpy(float), f_can["stack"].to_numpy(float)),
+                l1_scorable=nap(f_can["y"].to_numpy(float), f_can["l1"].to_numpy(float)),
+                stack_unscorable=nap(f_not["y"].to_numpy(float), f_not["stack"].to_numpy(float)),
+                n_all=int(len(f_all)),
+                stack_all=nap(f_all["y"].to_numpy(float), f_all["stack"].to_numpy(float)),
+                l1_all_filled=nap(f_all["y"].to_numpy(float), filled.to_numpy(float)),
+            )
+        )
+    whole = pd.DataFrame(whole_rows)
+
+    wide_index = set(int(i) for i in pd.read_csv(wide / "acquired.csv", index_col=0).index)
+    missed = [i for i in stack.index if i not in scorable]
+    missed_rows = []
+    for drug in AB:
+        y = labels[drug].reindex(missed)
+        f = pd.DataFrame({"y": y, "stack": stack[drug].reindex(missed),
+                          "l1": refit[drug].reindex(missed)}).dropna(subset=["y", "stack"])
+        r = int(f["y"].sum())
+        l1_vals = f["l1"].to_numpy(float)
+        missed_rows.append(
+            dict(
+                drug=drug,
+                n=int(len(f)),
+                resistant=r,
+                meets_floor=bool(r >= 25),
+                stack_nap=nap(f["y"].to_numpy(float), f["stack"].to_numpy(float)) if r >= 25 else float("nan"),
+                l1_distinct=int(np.unique(l1_vals[~np.isnan(l1_vals)]).size),
+                l1_nap=float("nan"),
+            )
+        )
+    missed_table = pd.DataFrame(missed_rows)
+    in_wide = sum(1 for i in missed if i in wide_index)
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / "published_baselines.csv", index=False)
     split.to_csv(out / "stack_covered_vs_outside.csv", index=False)
     outside_table.to_csv(out / "arms_outside_coverage.csv", index=False)
     parity.to_csv(out / "l1_same_database.csv", index=False)
+    whole.to_csv(out / "whole_holdout.csv", index=False)
+    missed_table.to_csv(out / "narrow_catalogue_misses.csv", index=False)
     means = {c: float(table[c].mean()) for c in ("stack_nap", "rule_nap", "l1_nap")}
     verdict = dict(
         population="lineage holdout test strains that every arm scores",
@@ -262,6 +319,34 @@ def main():
             rule="cannot score: every strain without a call is predicted susceptible",
         ),
         l1_same_database=float(parity.l1_same_db_nap.mean()),
+        whole_holdout=dict(
+            primary_scorable=dict(
+                strains=int(whole.n_scorable.max()),
+                stack=float(whole.stack_scorable.mean()),
+                l1=float(whole.l1_scorable.mean()),
+            ),
+            primary_unscorable=dict(
+                strains=int(whole.n_unscorable.max()),
+                stack=float(whole.stack_unscorable.mean()),
+                l1="no feature vector, not scored",
+            ),
+            secondary_prevalence_filled=dict(
+                strains=int(whole.n_all.max()),
+                stack=float(whole.stack_all.mean()),
+                l1=float(whole.l1_all_filled.mean()),
+                note="the sparse model is given the population prevalence where it is blind, "
+                "which under nAP credits it with 0 there; this encodes a fallback policy",
+            ),
+        ),
+        narrow_catalogue_misses=dict(
+            strains=int(missed_table.n.max()),
+            drugs_meeting_floor=int(missed_table.meets_floor.sum()),
+            answerable=bool(missed_table.meets_floor.any()),
+            stack=float(missed_table.stack_nap.mean()),
+            l1="no feature vector on strains the narrow catalogue misses",
+            also_in_the_wide_catalogue=int(in_wide),
+            absent_from_both=int(len(missed) - in_wide),
+        ),
     )
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
     write_provenance(
@@ -290,6 +375,25 @@ def main():
     print("D. the sparse model on the rule's own database")
     print(parity.to_string(index=False))
     print(f"   mean {verdict['l1_same_database']:.4f}  against {means['l1_nap']:.4f} on the larger database")
+    print()
+    print("E. the whole holdout")
+    print(whole.to_string(index=False))
+    w = verdict["whole_holdout"]
+    print(f"   (i)  scorable   n={w['primary_scorable']['strains']}  "
+          f"stack {w['primary_scorable']['stack']:.4f}  sparse {w['primary_scorable']['l1']:.4f}")
+    print(f"        unscorable n={w['primary_unscorable']['strains']}  "
+          f"stack {w['primary_unscorable']['stack']:.4f}  sparse not scored")
+    print(f"   (ii) prevalence-filled, whole holdout  n={w['secondary_prevalence_filled']['strains']}  "
+          f"stack {w['secondary_prevalence_filled']['stack']:.4f}  "
+          f"sparse {w['secondary_prevalence_filled']['l1']:.4f}")
+    print()
+    print("F. strains the narrow catalogue misses")
+    print(missed_table.to_string(index=False))
+    m = verdict["narrow_catalogue_misses"]
+    print(f"   drugs meeting the 25-resistant floor: {m['drugs_meeting_floor']} of 7   "
+          f"answerable {m['answerable']}")
+    print(f"   of these strains, {m['also_in_the_wide_catalogue']} are in the wide catalogue "
+          f"and {m['absent_from_both']} are in neither")
 
 
 if __name__ == "__main__":
