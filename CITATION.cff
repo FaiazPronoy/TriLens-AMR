@@ -18,11 +18,29 @@ keywords:
 authors:
   - family-names: Pronoy
     given-names: Faiaz Abrar Zaman
-  - family-names: Roy
-    given-names: Pranto
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
   - family-names: Khandoker
     given-names: Sinthia
-  - family-names: Barua
-    given-names: Shantanu
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
   - family-names: Islam Zishan
     given-names: Md. Jahirul
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
+  - family-names: Roy
+    given-names: Pranto
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
+  - family-names: Barua
+    given-names: Shantanu
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
+  - family-names: Siddiqui
+    given-names: Md. Saiful Bari
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
+  - family-names: Shatabda
+    given-names: Swakkhar
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
+  - family-names: Alam
+    given-names: Md. Golam Rabiul
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"
+contact:
+  - family-names: Alam
+    given-names: Md. Golam Rabiul
+    affiliation: "Department of Computer Science and Engineering, BRAC University, Dhaka 1212, Bangladesh"

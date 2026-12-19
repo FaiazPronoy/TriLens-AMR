@@ -413,6 +413,28 @@ STAGES = {
             ),
         ],
     ),
+    "stage23_gate_table": dict(
+        title="Per-drug gate weights, averaged over the test strains",
+        about="The gate table in the paper has no committed source. The stacked model saves its "
+        "gate tensor as gate_weights_test.npz, but nothing reads it back. This averages that tensor "
+        "over the test strains and writes one row per antibiotic with the weight given to each of "
+        "the three lenses. It trains nothing and reads only what stage22 already produced, so it "
+        "runs on CPU in a couple of minutes. The output also carries the random-split classical "
+        "stack results from that run, which the reproducibility check in the paper refers to.\n\n"
+        "**Add Input: the output of `stage22 lineage and gate`.**",
+        gpu=CPU,
+        cpu=True,
+        needs=["stage22_lineage_and_gate"],
+        data=False,
+        writes=["gate_table", "classical_stack_random"],
+        steps=[
+            step(
+                "Average the gate over the test strains",
+                "step33_gate_table",
+                "gate_table/gate_weights_table.csv",
+            ),
+        ],
+    ),
     "stage20_snp_missingness": dict(
         title="How often a genotype call fails, before it is read as a reference call",
         about="Stage 1 of W19. The SNP build turns an absent or negative genotype call into a "
