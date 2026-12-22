@@ -448,6 +448,7 @@ STAGES = {
         cpu=True,
         data=False,
         needs=[],
+        extra_reqs=["requirements-vcf-read.txt"],
         writes=["snp_missingness"],
         steps=[
             step(
@@ -696,6 +697,7 @@ NEEDS = {needs}
 NEEDS_GPU = {needs_gpu}
 RESUME_OWN = {resume_own}
 NEEDS_DATA = {needs_data}
+EXTRA_REQS = {extra_reqs}
 
 import os, shutil, subprocess, sys, time, zipfile
 from pathlib import Path
@@ -845,6 +847,9 @@ os.chdir(WORK)
 os.environ.update(TRILENS_ROOT=str(WORK), TRILENS_ATTENTION=ATTENTION, WANDB_MODE="disabled",
                   PYTHONUNBUFFERED="1", MPLBACKEND="Agg", TRILENS_REPO_RESULTS=str(repo / "results"))
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-kaggle.txt"], check=True)
+for _req in EXTRA_REQS:
+    print("deps   :", _req)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", _req], check=True)
 import torch
 ENV_TEXT = "\n".join([f"python {{sys.version.split()[0]}}", f"torch {{torch.__version__}} cuda {{torch.version.cuda}}",
                       f"gpu {{torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none'}}", "",
@@ -1017,6 +1022,7 @@ def notebook(name, st):
                 needs_gpu=str(not st.get("cpu", False)),
                 resume_own=str(st.get("resume", True)),
                 needs_data=str(st.get("data", True)),
+                extra_reqs=repr(st.get("extra_reqs", [])),
             )
         ),
         code(HELPERS),
