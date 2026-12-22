@@ -443,8 +443,8 @@ STAGES = {
         "variant, how many calls were absent before that substitution. It builds no matrix. The "
         "kept-variant count is the check that this is the same file the matrix was built from.\n\n"
         "**Add Input: the dataset `raw-data`.** This notebook reads `non_silent.vcf`, "
-        "`SRA_to_genome_name.csv` and `phenotype_matrix_08302024.csv` from its `output/` folder, "
-        "not from trilens-data.",
+        "`SRA_to_genome_name.csv` and `phenotype_matrix_08302024.csv` from it, not from trilens-data. "
+        "The three are located under `/kaggle/input`, not read from a fixed path.",
         gpu=CPU,
         cpu=True,
         data=False,
@@ -455,9 +455,9 @@ STAGES = {
             step(
                 "Measure missingness",
                 "step31_measure_snp_missingness "
-                "--vcf /kaggle/input/raw-data/output/non_silent.vcf "
-                "--sra-map /kaggle/input/raw-data/output/SRA_to_genome_name.csv "
-                "--phenotypes /kaggle/input/raw-data/output/phenotype_matrix_08302024.csv",
+                "--vcf {find_one('non_silent.vcf')} "
+                "--sra-map {find_one('SRA_to_genome_name.csv')} "
+                "--phenotypes {find_one('phenotype_matrix_08302024.csv')}",
                 "snp_missingness/summary.json",
             ),
         ],
@@ -1030,7 +1030,8 @@ def notebook(name, st):
     ]
     for title, cmd, marker in st["steps"]:
         cells.append(md(f"## {title}"))
-        cells.append(code(f'run("{cmd}",\n    "{marker}")' if marker else f'run("{cmd}")'))
+        f = "f" if "{" in cmd else ""
+        cells.append(code(f'run({f}"{cmd}",\n    "{marker}")' if marker else f'run({f}"{cmd}")'))
     if name == "stage08_analysis":
         cells.append(md("## Strain conditioning table"))
         cells.append(code(STANDARD_ATTENTION))
