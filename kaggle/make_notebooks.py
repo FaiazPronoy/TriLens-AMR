@@ -443,7 +443,8 @@ STAGES = {
         "variant, how many calls were absent before that substitution. It builds no matrix. The "
         "kept-variant count is the check that this is the same file the matrix was built from.\n\n"
         "**Add Input: the dataset `raw-data`.** This notebook reads `non_silent.vcf`, "
-        "`SRA_to_genome_name.csv` and `phenotype_matrix_08302024.csv` from it, not from trilens-data.",
+        "`SRA_to_genome_name.csv` and `phenotype_matrix_08302024.csv` from its `output/` folder, "
+        "not from trilens-data.",
         gpu=CPU,
         cpu=True,
         data=False,
@@ -454,9 +455,9 @@ STAGES = {
             step(
                 "Measure missingness",
                 "step31_measure_snp_missingness "
-                "--vcf /kaggle/input/raw-data/non_silent.vcf "
-                "--sra-map /kaggle/input/raw-data/SRA_to_genome_name.csv "
-                "--phenotypes /kaggle/input/raw-data/phenotype_matrix_08302024.csv",
+                "--vcf /kaggle/input/raw-data/output/non_silent.vcf "
+                "--sra-map /kaggle/input/raw-data/output/SRA_to_genome_name.csv "
+                "--phenotypes /kaggle/input/raw-data/output/phenotype_matrix_08302024.csv",
                 "snp_missingness/summary.json",
             ),
         ],
