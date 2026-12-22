@@ -442,9 +442,12 @@ STAGES = {
         "This streams the same variant file with the same indel and MAF filters and records, per "
         "variant, how many calls were absent before that substitution. It builds no matrix. The "
         "kept-variant count is the check that this is the same file the matrix was built from.\n\n"
-        "**Add Input: the dataset `raw-data`.** This notebook reads `non_silent.vcf`, "
-        "`SRA_to_genome_name.csv` and `phenotype_matrix_08302024.csv` from it, not from trilens-data. "
-        "The three are located under `/kaggle/input`, not read from a fixed path.",
+        "**Add Input: the datasets `raw-data` and `Arcadia_PresenceAbsence_v2_Ecoli_RawDownload`.** "
+        "The variant file is `filtered_output.vcf.gz` from the Arcadia release, which the W19 "
+        "preregistration names as the study file; `SRA_to_genome_name.csv` and "
+        "`phenotype_matrix_08302024.csv` come from `raw-data`. All three are located under "
+        "`/kaggle/input`, not read from a fixed path. The `non_silent.vcf` in `raw-data` is a "
+        "65 kB header with no sample line and is not the study file.",
         gpu=CPU,
         cpu=True,
         data=False,
@@ -455,7 +458,7 @@ STAGES = {
             step(
                 "Measure missingness",
                 "step31_measure_snp_missingness "
-                "--vcf {find_one('non_silent.vcf')} "
+                "--vcf {find_one('filtered_output.vcf*')} "
                 "--sra-map {find_one('SRA_to_genome_name.csv')} "
                 "--phenotypes {find_one('phenotype_matrix_08302024.csv')}",
                 "snp_missingness/summary.json",
