@@ -393,6 +393,95 @@ STAGES = {
             ),
         ],
     ),
+    "stage24_missing_visible": dict(
+        title="W19 stage 2: rebuild with absent calls visible, then retrain",
+        about="Stage 1 measured the confound and its gate failed, so the pre-registration runs stage 2. "
+        "The SNP matrix is rebuilt with an absent genotype call written as -1 instead of folded into the "
+        "reference allele, the gene-filtered block is re-read from it with the gene selection and the "
+        "column order untouched, and the same five training steps as stage 22 are run on the result. "
+        "The variant filter still runs on the folded column, so the kept set is the same 535,439 variants.\n\n"
+        "**Add Input: the datasets `Arcadia_PresenceAbsence_v2_Ecoli_RawDownload` and `kaggle_trilens`, and "
+        "the notebook output of `stage01 gene presence matrix`.** The variant file and the two phenotype "
+        "tables come from the Arcadia release, the processed features from `kaggle_trilens`.\n\n"
+        "The re-encode refuses to write unless every cell that carries a call comes back unchanged, so a "
+        "rebuild that moved anything else stops the run before a model is trained.",
+        gpu=GPU,
+        needs=["stage01_gene_presence_matrix"],
+        resume=True,
+        writes=[
+            "diagnostics",
+            "prevalence_invariant_metrics",
+            "classical_stack_lineage",
+            "classical_stack_random",
+            "trilens_neural_lineage",
+            "trilens_stack_random",
+            "trilens_stack_lineage",
+        ],
+        steps=[
+            step(
+                "Rebuild the SNP matrix with absent calls visible",
+                "step01_build_snp_matrix_from_vcf "
+                "--vcf {find_largest('filtered_output.vcf*')} "
+                "--sra-map {find_one('SRA_to_genome_name.csv')} "
+                "--phenotypes {find_one('phenotype_matrix_08302024.csv')} "
+                "--missing-value -1 "
+                "--out {BASE}/missing_visible/arcadia_v2_snp_matrix.pkl",
+            ),
+            (
+                "Re-read the gene-filtered block from the rebuilt matrix",
+                "python -m trilens.data.gene_filtered_reencode "
+                "--src {proc}/arcadia_v2_gene_filtered.pkl "
+                "--snp {BASE}/missing_visible/arcadia_v2_snp_matrix.pkl "
+                "--out {BASE}/missing_visible/arcadia_v2_gene_filtered.pkl "
+                "--report results/diagnostics/missing_visible_reencode.json",
+                None,
+            ),
+            (
+                "Re-read the lineage holdout block from the rebuilt matrix",
+                "python -m trilens.data.gene_filtered_reencode "
+                "--src {proc}/arcadia_v2_gene_filtered__mlst_holdout.pkl "
+                "--snp {BASE}/missing_visible/arcadia_v2_snp_matrix.pkl "
+                "--out {BASE}/missing_visible/arcadia_v2_gene_filtered__mlst_holdout.pkl "
+                "--report results/diagnostics/missing_visible_reencode_lineage.json",
+                None,
+            ),
+            step(
+                "Classical arm, lineage holdout",
+                "step09_train_classical_stack --split lineage",
+                "classical_stack_lineage/predictions_saved.npz",
+            ),
+            step(
+                "Classical arm, random split",
+                "step09_train_classical_stack --split random",
+                "classical_stack_random/predictions_saved.npz",
+            ),
+            step(
+                "Neural branches, lineage holdout",
+                "step11_train_trilens_stack --split lineage",
+                "trilens_neural_lineage/predictions_saved.npz",
+            ),
+            step(
+                "Neural branches and gate, random split",
+                "step11_train_trilens_stack --split random",
+                "trilens_stack_random/predictions_saved.npz",
+            ),
+            step(
+                "Stack neural and classical, lineage holdout",
+                "step13_stack_neural_and_classical --split lineage",
+                "trilens_stack_lineage/predictions_saved.npz",
+            ),
+            step(
+                "Resample the holdout to the training prevalence",
+                "step14_correct_holdout_for_prevalence --part matching",
+                "diagnostics/matched_prevalence.csv",
+            ),
+            step(
+                "Prevalence-free metrics, the input the pre-registered reading needs",
+                "step14_correct_holdout_for_prevalence --part invariant_metrics",
+                "prevalence_invariant_metrics/prevalence_invariant_metrics.csv",
+            ),
+        ],
+    ),
     "stage21_published_baselines": dict(
         title="The stack against a determinant rule and a sparse linear model, on the same strains",
         about="The holdout number in the paper is the stack's, measured on every holdout strain. A rule and a "
@@ -929,6 +1018,23 @@ def run(cmd, marker=None, cwd=None, env=None):
         FAILED.append(cmd)
 """
 
+MISSING_VISIBLE_SWAP = r"""
+rebuilt = BASE / "missing_visible"
+for name in (
+    "arcadia_v2_snp_matrix.pkl",
+    "arcadia_v2_gene_filtered.pkl",
+    "arcadia_v2_gene_filtered__mlst_holdout.pkl",
+):
+    src = rebuilt / name
+    if not src.exists():
+        raise FileNotFoundError(f"{name} was not rebuilt; the earlier steps did not finish")
+    dst = proc / name
+    if dst.is_symlink() or dst.exists():
+        dst.unlink()
+    dst.symlink_to(src)
+    print(f"data   : {name} -> {src} ({src.stat().st_size / 1e9:.2f} GB)")
+"""
+
 STANDARD_ATTENTION = r"""
 STD = Path("/tmp/trilens_standard/work")
 std_res = RES / "standard_attention"
@@ -1043,6 +1149,9 @@ def notebook(name, st):
         cells.append(md(f"## {title}"))
         f = "f" if "{" in cmd else ""
         cells.append(code(f'run({f}"{cmd}",\n    "{marker}")' if marker else f'run({f}"{cmd}")'))
+        if name == "stage24_missing_visible" and title.startswith("Re-read"):
+            cells.append(md("## Point the pipeline at the rebuilt data"))
+            cells.append(code(MISSING_VISIBLE_SWAP))
     if name == "stage08_analysis":
         cells.append(md("## Strain conditioning table"))
         cells.append(code(STANDARD_ATTENTION))
