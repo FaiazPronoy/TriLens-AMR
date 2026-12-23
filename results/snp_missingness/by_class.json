@@ -1,0 +1,30 @@
+{
+ "overall_locus_mean": 0.8883078324688757,
+ "n_loci_with_variants": 18975,
+ "beta_lactam": {
+  "n_loci": 20,
+  "n_with_variants": 10,
+  "mean": 0.8305061139944815
+ },
+ "aminoglycoside": {
+  "n_loci": 7,
+  "n_with_variants": 5,
+  "mean": 0.8037424229279393
+ },
+ "quinolone": {
+  "n_loci": 14,
+  "n_with_variants": 13,
+  "mean": 0.7929964233305982
+ },
+ "folate": {
+  "n_loci": 1,
+  "n_with_variants": 1,
+  "mean": 0.7472643702175445
+ },
+ "m_hard": 0.8342287276148895,
+ "m_easy": 0.7981181731603644,
+ "n_hard": 13,
+ "n_easy": 12,
+ "n_dropped_both": 2,
+ "m_hard_minus_m_easy_pp": 3.6110554454525157
+}
