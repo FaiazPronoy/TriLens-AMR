@@ -26,19 +26,28 @@ def select_samples(vcf_samples, sra_map, pheno):
 
 
 def genotype_column(genotypes, indices):
-    col = np.zeros(len(indices), dtype=np.int8)
-    for k, i in enumerate(indices):
-        g = genotypes[i]
-        if g is None:
-            continue
-        allele = g[0]
-        if allele is None or allele < 0:
-            continue
-        col[k] = allele
+    col, _ = genotype_column_and_missing(genotypes, indices)
     return col
 
 
-def build(vcf_path, sra_map_path, pheno_path, out_path):
+def genotype_column_and_missing(genotypes, indices):
+    """The folded column the build has always written, and where the call was absent."""
+    col = np.zeros(len(indices), dtype=np.int8)
+    missing = np.zeros(len(indices), dtype=bool)
+    for k, i in enumerate(indices):
+        g = genotypes[i]
+        if g is None:
+            missing[k] = True
+            continue
+        allele = g[0]
+        if allele is None or allele < 0:
+            missing[k] = True
+            continue
+        col[k] = allele
+    return col, missing
+
+
+def build(vcf_path, sra_map_path, pheno_path, out_path, missing_value=0):
     from cyvcf2 import VCF
 
     sra_map = pd.read_csv(sra_map_path)
@@ -63,12 +72,14 @@ def build(vcf_path, sra_map_path, pheno_path, out_path):
         if len(ref) != 1 or not alts or any(len(a) != 1 for a in alts):
             n_indel += 1
             continue
-        col = genotype_column(v.genotypes, indices)
+        col, missing = genotype_column_and_missing(v.genotypes, indices)
         n_ref = int((col == 0).sum())
         n_alt = int((col > 0).sum())
         if min(n_ref, n_alt) / n < min_maf:
             n_low_maf += 1
             continue
+        if missing_value != 0:
+            col = np.where(missing, np.int8(missing_value), col).astype(np.int8)
         columns.append(col)
         positions.append(f"{v.CHROM}:{v.POS}:{ref}>{','.join(alts)}")
     vcf.close()
@@ -87,7 +98,12 @@ def build(vcf_path, sra_map_path, pheno_path, out_path):
         "config": {
             "MIN_MAF": min_maf,
             "SNP_ONLY": True,
-            "missing_handling": "missing genotype calls are set to the reference allele",
+            "missing_handling": (
+                "missing genotype calls are set to the reference allele"
+                if missing_value == 0
+                else f"missing genotype calls are written as {missing_value}, distinct from the reference allele"
+            ),
+            "MISSING_VALUE": int(missing_value),
         },
     }
     out_path = Path(out_path)
@@ -103,8 +119,14 @@ def main():
     ap.add_argument("--sra-map", required=True, help="phenotype_matrix/SRA_to_genome_name.csv")
     ap.add_argument("--phenotypes", required=True, help="phenotype_matrix/phenotype_matrix_08302024.csv")
     ap.add_argument("--out", default="data/processed/arcadia_v2_snp_matrix.pkl")
+    ap.add_argument(
+        "--missing-value",
+        type=int,
+        default=0,
+        help="value written where a genotype call is absent; 0 folds it into the reference, as the study build did",
+    )
     a = ap.parse_args()
-    build(a.vcf, a.sra_map, a.phenotypes, a.out)
+    build(a.vcf, a.sra_map, a.phenotypes, a.out, missing_value=a.missing_value)
 
 
 if __name__ == "__main__":

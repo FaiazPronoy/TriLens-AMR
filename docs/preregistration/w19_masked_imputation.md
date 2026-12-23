@@ -130,3 +130,44 @@ calls that were never made and were written as the reference by `genotype_column
 the sentence describes the imputation, not the genotypes. This is stated as a reading that the
 numbers are consistent with, and it is checked directly in stage 2, where the rebuilt matrix keeps
 the two apart.
+
+## Stage 2, how it is built: registered 24 December, before anything is rebuilt
+
+Stage 1 has now been rerun and its gate failed again on the study file: 83.27 per cent of
+calls absent, `m_hard` 0.8342 against `m_easy` 0.7981, a 3.6 point difference. Stage 2
+therefore runs. These are the implementation choices, fixed here before any matrix is
+rebuilt, because each of them could otherwise be chosen after seeing a result.
+
+**The absent call is written as -1.** Allele indices start at 0, so -1 cannot collide with
+one. It is not 2 or 3, which are real allele indices in this file.
+
+**The variant filter stays on the folded column.** The minor-allele-frequency cut counts
+`col == 0` as reference, and absent calls sit in that 0 today. If the distinct value entered
+before the filter, the kept set would move and stage 2 would be measured on a different set
+of variants. The build therefore computes the filter on the folded column exactly as the
+study build did, and writes -1 only into the columns that are kept. With `--missing-value 0`
+the build is bit-identical to the study build, which is what makes this checkable.
+
+**The gene selection is reused, not recomputed.** Gene selection ranks genes with a
+statistic computed on the matrix, so rerunning it on the new encoding would change which
+genes are selected, and the pre-registration holds the gene grouping fixed. The existing
+`arcadia_v2_gene_filtered.pkl` supplies the genes, the column order and
+`snp_positions_filtered`; only the values behind them are re-read from the rebuilt matrix.
+
+**The check that the rebuild changed nothing else.** Re-reading must leave every called cell
+as it was. The re-encode refuses unless the cells that are not absent are identical to the
+existing file, cell for cell, and it reports the count of cells that moved from 0 to -1.
+That count must equal the absent-call count stage 1 measured on the same variants. If either
+test fails, the rebuild is wrong and nothing is trained on it.
+
+**Nothing downstream is changed.** The lenses read the raw blocks, `X_snp[:, s:e]`, so -1
+reaches the model without any other edit, which is what the stage asks for. `n_nonref` counts
+`> 0` in both builders, so it keeps its meaning. `mean` and `var` shift where calls are
+absent, which adds a missingness signal rather than removing one. The feature count stays
+four per gene, so the architecture is untouched.
+
+**One consequence, recorded now.** A gene block whose cells are all absent has `max` -1
+where it had 0. That is rare and is itself the honest statement that nothing was called
+there, and it is not treated as a fault if it appears.
+
+**The reading is the one already registered above and is not revisited.**
