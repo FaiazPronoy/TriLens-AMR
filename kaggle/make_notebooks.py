@@ -443,7 +443,10 @@ STAGES = {
         "variant, how many calls were absent before that substitution. It builds no matrix. The "
         "kept-variant count is the check that this is the same file the matrix was built from.\n\n"
         "**Add Input: the datasets `raw-data` and `Arcadia_PresenceAbsence_v2_Ecoli_RawDownload`.** "
-        "The variant file is `filtered_output.vcf.gz` from the Arcadia release, which the W19 "
+        "The variant file is `filtered_output.vcf.gz` from the Arcadia release, taken as the "
+        "largest file of that name under `/kaggle/input`, since the release also carries a "
+        "header-only copy, "
+        "which the W19 "
         "preregistration names as the study file; `SRA_to_genome_name.csv` and "
         "`phenotype_matrix_08302024.csv` come from `raw-data`. All three are located under "
         "`/kaggle/input`, not read from a fixed path. The `non_silent.vcf` in `raw-data` is a "
@@ -458,7 +461,7 @@ STAGES = {
             step(
                 "Measure missingness",
                 "step31_measure_snp_missingness "
-                "--vcf {find_one('filtered_output.vcf*')} "
+                "--vcf {find_largest('filtered_output.vcf*')} "
                 "--sra-map {find_one('SRA_to_genome_name.csv')} "
                 "--phenotypes {find_one('phenotype_matrix_08302024.csv')}",
                 "snp_missingness/summary.json",
@@ -719,6 +722,11 @@ CONDITIONED = ("stage03_trilens_random", "stage04_trilens_other_splits")
 def find_one(name):
     hits = sorted(INPUT.rglob(name))
     return hits[0] if hits else None
+
+
+def find_largest(name):
+    hits = sorted(INPUT.rglob(name), key=lambda f: f.stat().st_size)
+    return hits[-1] if hits else None
 
 
 def secret(key):
