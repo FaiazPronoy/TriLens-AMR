@@ -408,6 +408,7 @@ STAGES = {
         gpu=GPU,
         needs=["stage01_gene_presence_matrix"],
         resume=True,
+        extra_reqs=["requirements-vcf-read.txt"],
         writes=[
             "diagnostics",
             "prevalence_invariant_metrics",
