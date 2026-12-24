@@ -197,3 +197,52 @@ training steps and the two parts of step 14 in `stage24b`, which puts those bloc
 before the first of them. Nothing in the design, the encoding, the filter, the gene
 selection or the reading changes. The intermediate 3.95 GB matrix is not carried between the
 two, because nothing downstream reads it.
+
+## Amendment, 25 December, made after a failure and recorded as such
+
+The section above says "Nothing downstream is changed". That was checked for the lenses and
+for the gene statistics. It was not checked for the classical arm, and there it is false.
+The first stage 2 training run proved it: the lineage classical arm stopped after 2.3
+minutes with
+
+    File "trilens/experiments/classical_stack.py", line 143, in _train_xgb_raw_chi2
+    File "sklearn/feature_selection/_univariate_selection.py", line 268, in chi2
+    ValueError: Input X must be non-negative.
+
+This amendment is therefore made with the failure already seen, which is the weakest kind of
+amendment there is, and it is written here before the rerun so that the record shows when it
+was decided and on what.
+
+**What the arm does.** One of the five classical base learners, `XGB-raw-chi2`, chooses the
+SNP columns it will train on in two steps: a variance filter (`_variance_chunked`), then a
+chi2 ranking (`_chi2_chunked`). Only after that does XGBoost fit. An absent call written as
+-1 breaks the second step outright, and it silently changes the first, because a column
+holding -1 has a different variance from the same column with those cells folded into the
+reference.
+
+**What is changed.** Both selection steps now run on the folded view, `max(X, 0)`. That is
+exactly the matrix the study selected on, so the columns chosen are the study's columns. The
+model that follows still trains on the data with the absent calls in it. The change is
+switched on by `TRILENS_SELECT_ON_FOLDED=1`, which only the two stage 2 training commands
+set; with the variable unset every path behaves as it did before, so no committed result
+moves.
+
+**Why this reading and not another.** W19 asks whether making an absent call visible *to the
+model* changes the result. Letting the encoding also move which columns are selected would
+mix that question with a second one, and the paper could then not say which of the two any
+difference came from. Holding the selection at the study's and changing only what the model
+sees keeps one thing varying.
+
+**What was rejected.** Shifting the matrix by one for chi2 (`X + 1`) changes the ranking in a
+way nobody has characterised. Dropping `XGB-raw-chi2` for stage 2 changes the arm's
+composition, so the comparison with the study would no longer be like for like.
+
+**Evidence that the fold restores the study's selection.** On a matrix with absent cells, the
+folded chi2 statistics and the folded variances are equal, exactly and not approximately, to
+those computed on the study matrix, and the unfolded variances are not. The checks are in
+`tests/test_select_on_folded.py`.
+
+**What this does not fix.** The claim "nothing downstream is changed" was made without
+checking every arm. The arms are now checked: the neural branches read the raw blocks, the
+gene statistics count `> 0`, step 13 stacks saved predictions and retrains nothing, and the
+classical arm is the one place that needed this amendment.

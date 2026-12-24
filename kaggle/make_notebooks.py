@@ -453,6 +453,12 @@ STAGES = {
         "steps as stage 22 are run on them, followed by the two parts of step 14 that the pre-registered "
         "reading needs. Nothing else is changed: the lenses read the raw blocks, and the gene statistics "
         "already count a non-reference call as greater than zero.\n\n"
+        "One thing was amended after the first attempt failed. The classical arm picks its SNP "
+        "columns with a variance filter and then `sklearn` chi2, and chi2 refuses a negative "
+        "value, so the run stopped. Both now run on the folded view, `max(X, 0)`, which is "
+        "exactly the matrix the study selected on, while the model that follows still trains on "
+        "the data with the absent calls in it. The two step 09 commands therefore carry "
+        "`TRILENS_SELECT_ON_FOLDED=1`; without that variable every path behaves as before.\n\n"
         "**Add Input: the dataset `kaggle_trilens`, and the notebook outputs of "
         "`stage01 gene presence matrix` and `stage24a missing rebuild`.** The run stops before any model "
         "is trained if the rebuilt blocks are not there.",
@@ -469,14 +475,16 @@ STAGES = {
             "trilens_stack_lineage",
         ],
         steps=[
-            step(
+            (
                 "Classical arm, lineage holdout",
-                "step09_train_classical_stack --split lineage",
+                "TRILENS_SELECT_ON_FOLDED=1 "
+                "python -m pipeline.step09_train_classical_stack --split lineage",
                 "classical_stack_lineage/predictions_saved.npz",
             ),
-            step(
+            (
                 "Classical arm, random split",
-                "step09_train_classical_stack --split random",
+                "TRILENS_SELECT_ON_FOLDED=1 "
+                "python -m pipeline.step09_train_classical_stack --split random",
                 "classical_stack_random/predictions_saved.npz",
             ),
             step(

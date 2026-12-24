@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gc
+import os
 import pickle
 import time
 import warnings
@@ -45,21 +46,40 @@ def _spw(y: np.ndarray) -> float:
     return max(1.0, neg / max(pos, 1.0))
 
 
-def _variance_chunked(X_int8: np.ndarray, chunk: int = 10_000) -> np.ndarray:
+def _select_on_folded() -> bool:
+    """Rank columns on the folded view while the model still sees the absent calls.
+
+    Set TRILENS_SELECT_ON_FOLDED=1 only for the W19 stage 2 run, where an absent
+    genotype call is written as -1. Folding restores the matrix the study selected
+    on, so the selected columns stay the study's; chi2 also refuses negatives.
+    Unset, every path here behaves exactly as before.
+    """
+    return os.environ.get("TRILENS_SELECT_ON_FOLDED", "") == "1"
+
+
+def _variance_chunked(X_int8: np.ndarray, chunk: int = 10_000, fold: bool = False) -> np.ndarray:
     n = X_int8.shape[1]
     out = np.zeros(n, dtype=np.float32)
     for s in range(0, n, chunk):
         e = min(s + chunk, n)
-        out[s:e] = X_int8[:, s:e].astype(np.float32).var(axis=0)
+        block = X_int8[:, s:e].astype(np.float32)
+        if fold:
+            np.maximum(block, 0, out=block)
+        out[s:e] = block.var(axis=0)
     return out
 
 
-def _chi2_chunked(X_int8: np.ndarray, y: np.ndarray, chunk: int = 10_000) -> np.ndarray:
+def _chi2_chunked(
+    X_int8: np.ndarray, y: np.ndarray, chunk: int = 10_000, fold: bool = False
+) -> np.ndarray:
     n = X_int8.shape[1]
     out = np.zeros(n, dtype=np.float32)
     for s in range(0, n, chunk):
         e = min(s + chunk, n)
-        c, _ = chi2(X_int8[:, s:e].astype(np.float32), y)
+        block = X_int8[:, s:e].astype(np.float32)
+        if fold:
+            np.maximum(block, 0, out=block)
+        c, _ = chi2(block, y)
         out[s:e] = np.nan_to_num(c, nan=0.0, posinf=0.0, neginf=0.0)
     return out
 
@@ -137,10 +157,13 @@ def _train_logreg_gene(X_fit, y_fit):
 
 
 def _train_xgb_raw_chi2(X_fit_snp, y_fit, X_es_snp, y_es, prefilter_k, min_var, params):
-    var = _variance_chunked(X_fit_snp)
+    fold = _select_on_folded()
+    if fold:
+        print("        column selection on the folded view (absent calls read as reference)")
+    var = _variance_chunked(X_fit_snp, fold=fold)
     keep_var = np.where(var > min_var)[0]
     X_var = X_fit_snp[:, keep_var]
-    chi2_stats = _chi2_chunked(X_var, y_fit)
+    chi2_stats = _chi2_chunked(X_var, y_fit, fold=fold)
     k = int(min(prefilter_k, len(keep_var)))
     top_local = np.argpartition(chi2_stats, -k)[-k:]
     top_idx = keep_var[top_local]
