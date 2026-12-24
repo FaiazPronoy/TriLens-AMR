@@ -171,3 +171,29 @@ where it had 0. That is rare and is itself the honest statement that nothing was
 there, and it is not treated as a fault if it appears.
 
 **The reading is the one already registered above and is not revisited.**
+
+## Build note, 24 December, after the first attempt
+
+The build above was first written as one notebook. It was run and stopped before any model
+was trained. Two things were learned, and both are recorded here because they changed how
+the stage is run, not what it measures.
+
+The rebuild reproduced the registered filter exactly: 2,451,184 records streamed, 43,799
+indels and 1,871,946 rare variants removed, 535,439 kept, the same counts stage 1 recorded.
+The gene-filtered block was then re-read with `columns_not_found` 0, `called_cells_changed`
+0 and `absent_cells_that_were_not_reference` 0, so every gate in the section above passed on
+the real data. The absent fraction inside the kept block is 0.8219.
+
+The run then stopped at its own guard, because the cell that puts the rebuilt blocks in
+place was emitted after the first of the two re-reads instead of after both, so the lineage
+holdout block did not yet exist. No model was trained on a half-built set; the guard is what
+stopped it.
+
+The rebuild took 140.8 minutes on the machine that also holds the matrix, and the five
+training steps take 9 hours 46 minutes, which together exceed the 12-hour limit on a single
+notebook. The stage is therefore run as two notebooks: the rebuild and the two re-reads in
+`stage24a`, which carries the two re-read blocks forward as its output, and the same five
+training steps and the two parts of step 14 in `stage24b`, which puts those blocks in place
+before the first of them. Nothing in the design, the encoding, the filter, the gene
+selection or the reading changes. The intermediate 3.95 GB matrix is not carried between the
+two, because nothing downstream reads it.

@@ -393,31 +393,29 @@ STAGES = {
             ),
         ],
     ),
-    "stage24_missing_visible": dict(
-        title="W19 stage 2: rebuild with absent calls visible, then retrain",
+    "stage24a_missing_rebuild": dict(
+        title="W19 stage 2, part 1: rebuild the SNP matrix with absent calls visible",
         about="Stage 1 measured the confound and its gate failed, so the pre-registration runs stage 2. "
         "The SNP matrix is rebuilt with an absent genotype call written as -1 instead of folded into the "
-        "reference allele, the gene-filtered block is re-read from it with the gene selection and the "
-        "column order untouched, and the same five training steps as stage 22 are run on the result. "
-        "The variant filter still runs on the folded column, so the kept set is the same 535,439 variants.\n\n"
+        "reference allele, and the two gene-filtered blocks are re-read from it with the gene selection "
+        "and the column order untouched. The variant filter still runs on the folded column, so the kept "
+        "set is the same 535,439 variants.\n\n"
+        "This part carries no model. It runs on a CPU machine because the rebuild streams the variant "
+        "file and the training that follows it does not fit in one notebook alongside it. The two "
+        "re-read blocks are written into the results folder so that `stage24b missing visible` can take "
+        "them as an input; the 3.95 GB intermediate matrix stays on the local disk and is not carried, "
+        "because nothing downstream reads it.\n\n"
         "**Add Input: the datasets `Arcadia_PresenceAbsence_v2_Ecoli_RawDownload` and `kaggle_trilens`, and "
         "the notebook output of `stage01 gene presence matrix`.** The variant file and the two phenotype "
         "tables come from the Arcadia release, the processed features from `kaggle_trilens`.\n\n"
-        "The re-encode refuses to write unless every cell that carries a call comes back unchanged, so a "
-        "rebuild that moved anything else stops the run before a model is trained.",
-        gpu=GPU,
+        "The re-read refuses to write unless every cell that carries a call comes back unchanged, so a "
+        "rebuild that moved anything else stops the run before anything is trained.",
+        gpu=CPU,
+        cpu=True,
         needs=["stage01_gene_presence_matrix"],
         resume=True,
         extra_reqs=["requirements-vcf-read.txt"],
-        writes=[
-            "diagnostics",
-            "prevalence_invariant_metrics",
-            "classical_stack_lineage",
-            "classical_stack_random",
-            "trilens_neural_lineage",
-            "trilens_stack_random",
-            "trilens_stack_lineage",
-        ],
+        writes=["missing_visible", "diagnostics"],
         steps=[
             step(
                 "Rebuild the SNP matrix with absent calls visible",
@@ -433,7 +431,7 @@ STAGES = {
                 "python -m trilens.data.gene_filtered_reencode "
                 "--src {proc}/arcadia_v2_gene_filtered.pkl "
                 "--snp {BASE}/missing_visible/arcadia_v2_snp_matrix.pkl "
-                "--out {BASE}/missing_visible/arcadia_v2_gene_filtered.pkl "
+                "--out {RES}/missing_visible/arcadia_v2_gene_filtered.pkl "
                 "--report results/diagnostics/missing_visible_reencode.json",
                 None,
             ),
@@ -442,10 +440,35 @@ STAGES = {
                 "python -m trilens.data.gene_filtered_reencode "
                 "--src {proc}/arcadia_v2_gene_filtered__mlst_holdout.pkl "
                 "--snp {BASE}/missing_visible/arcadia_v2_snp_matrix.pkl "
-                "--out {BASE}/missing_visible/arcadia_v2_gene_filtered__mlst_holdout.pkl "
+                "--out {RES}/missing_visible/arcadia_v2_gene_filtered__mlst_holdout.pkl "
                 "--report results/diagnostics/missing_visible_reencode_lineage.json",
                 None,
             ),
+        ],
+    ),
+    "stage24b_missing_visible": dict(
+        title="W19 stage 2, part 2: the same five training steps on the rebuilt data",
+        about="The second half of W19 stage 2. The two gene-filtered blocks that "
+        "`stage24a missing rebuild` wrote are put in place of the originals, and the same five training "
+        "steps as stage 22 are run on them, followed by the two parts of step 14 that the pre-registered "
+        "reading needs. Nothing else is changed: the lenses read the raw blocks, and the gene statistics "
+        "already count a non-reference call as greater than zero.\n\n"
+        "**Add Input: the dataset `kaggle_trilens`, and the notebook outputs of "
+        "`stage01 gene presence matrix` and `stage24a missing rebuild`.** The run stops before any model "
+        "is trained if the rebuilt blocks are not there.",
+        gpu=GPU,
+        needs=["stage01_gene_presence_matrix", "stage24a_missing_rebuild"],
+        resume=True,
+        writes=[
+            "diagnostics",
+            "prevalence_invariant_metrics",
+            "classical_stack_lineage",
+            "classical_stack_random",
+            "trilens_neural_lineage",
+            "trilens_stack_random",
+            "trilens_stack_lineage",
+        ],
+        steps=[
             step(
                 "Classical arm, lineage holdout",
                 "step09_train_classical_stack --split lineage",
@@ -1020,20 +1043,23 @@ def run(cmd, marker=None, cwd=None, env=None):
 """
 
 MISSING_VISIBLE_SWAP = r"""
-rebuilt = BASE / "missing_visible"
+rebuilt = RES / "missing_visible"
 for name in (
-    "arcadia_v2_snp_matrix.pkl",
     "arcadia_v2_gene_filtered.pkl",
     "arcadia_v2_gene_filtered__mlst_holdout.pkl",
 ):
     src = rebuilt / name
     if not src.exists():
-        raise FileNotFoundError(f"{name} was not rebuilt; the earlier steps did not finish")
+        raise FileNotFoundError(
+            f"{name} is not in the rebuild output; attach the notebook output of "
+            "stage24a missing rebuild"
+        )
     dst = proc / name
     if dst.is_symlink() or dst.exists():
         dst.unlink()
     dst.symlink_to(src)
     print(f"data   : {name} -> {src} ({src.stat().st_size / 1e9:.2f} GB)")
+
 """
 
 STANDARD_ATTENTION = r"""
@@ -1146,13 +1172,13 @@ def notebook(name, st):
         ),
         code(HELPERS),
     ]
+    if name == "stage24b_missing_visible":
+        cells.append(md("## Point the pipeline at the rebuilt data"))
+        cells.append(code(MISSING_VISIBLE_SWAP))
     for title, cmd, marker in st["steps"]:
         cells.append(md(f"## {title}"))
         f = "f" if "{" in cmd else ""
         cells.append(code(f'run({f}"{cmd}",\n    "{marker}")' if marker else f'run({f}"{cmd}")'))
-        if name == "stage24_missing_visible" and title.startswith("Re-read"):
-            cells.append(md("## Point the pipeline at the rebuilt data"))
-            cells.append(code(MISSING_VISIBLE_SWAP))
     if name == "stage08_analysis":
         cells.append(md("## Strain conditioning table"))
         cells.append(code(STANDARD_ATTENTION))
