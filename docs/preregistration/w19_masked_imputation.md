@@ -246,3 +246,48 @@ those computed on the study matrix, and the unfolded variances are not. The chec
 checking every arm. The arms are now checked: the neural branches read the raw blocks, the
 gene statistics count `> 0`, step 13 stacks saved predictions and retrains nothing, and the
 classical arm is the one place that needed this amendment.
+
+## Stage 2 result, read against the branches registered above
+
+The run is `stage24b missing visible` version 4, code `8459c2a`, on the matrix rebuilt by
+`stage24a missing rebuild`. The files are in `results/w19_missing_visible/`.
+
+The registered quantity is the prevalence-corrected per-drug gap,
+`adj_gap = random_split_full_stack - pr_auc_matched`. The interval on it is carried from the
+bootstrap interval on `pr_auc_matched`.
+
+| drug | group | study adj_gap [lo, hi] | stage 2 adj_gap [lo, hi] |
+|------|-------|------------------------|--------------------------|
+| AMP  | small | 0.0135 [0.0010, 0.0235] | 0.0146 [0.0029, 0.0242] |
+| CIP  | small | 0.0257 [0.0102, 0.0426] | 0.0293 [0.0100, 0.0501] |
+| SXT  | small | 0.0248 [0.0052, 0.0364] | 0.0276 [0.0098, 0.0388] |
+| AMC  | large | 0.1894 [0.1633, 0.2085] | 0.1982 [0.1692, 0.2190] |
+| GEN  | large | 0.2393 [0.1851, 0.3028] | 0.2374 [0.1791, 0.3014] |
+| CTX  | large | 0.1521 [0.1164, 0.1871] | 0.1531 [0.1148, 0.1900] |
+| CAZ  | large | 0.1814 [0.1424, 0.2263] | 0.1864 [0.1491, 0.2306] |
+
+**The first branch.** The two groups stay separated and no interval crosses between them.
+In stage 2 the highest upper bound in the small-gap group is 0.0501 and the lowest lower
+bound in the large-gap group is 0.1148, so the two sets of intervals are disjoint, as they
+are in the study, where the same two numbers are 0.0426 and 0.1164. The separation measured
+as the smallest large-gap value minus the largest small-gap value is 0.1264 in the study and
+0.1238 in stage 2.
+
+By the reading fixed in advance, the imputation choice is not what produces the split, and
+the mechanism account survives this test.
+
+**The second branch did not happen.** No large-gap drug recovered materially. The largest
+movement in that group is AMC, 0.1894 to 0.1982, in the direction of a wider gap, not a
+closing one. Nothing approaches the band.
+
+**The third branch did not happen either, and this was checked rather than assumed.** The
+registration says that if the large-gap drugs get worse the test is inconclusive rather than
+supportive. Three of the four large-gap gaps are wider by between 0.0010 and 0.0088 and one,
+GEN, is narrower by 0.0019. Every one of the seven stage 2 values falls inside the study's
+own interval for that drug, so none of these movements is distinguishable from the noise the
+study already carries. The encoding change has not visibly cost the model information.
+
+**What this does not establish.** The test says the split is not an artefact of folding
+absent calls into the reference. It does not establish the mechanism account itself, which
+rests on the other evidence in the paper. It also says nothing about the phylogroup arm,
+which stage 2 did not run.

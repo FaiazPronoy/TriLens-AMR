@@ -1,0 +1,9 @@
+antibiotic,random_split_full_stack,phylogroup_stratified_clean,mlst_lineage_holdout
+AMP,0.9449,,0.9085
+CIP,0.9748,,0.9111
+AMC,0.7568,,0.4951
+SXT,0.8458,,0.8022
+GEN,0.7073,,0.2498
+CTX,0.9027,,0.6439
+CAZ,0.8232,,0.4877
+AVERAGE,0.8508,,0.6426

@@ -1,0 +1,8 @@
+antibiotic,n_pos,n_neg,prev_train,prev_test,pr_auc_raw,pr_auc_matched,matched_lo,matched_hi,roc_auc,recovered,note
+AMP,300,401,0.5103,0.428,0.9085,0.9303,0.9207,0.942,0.9319,0.0218,subsampled negatives
+CIP,132,781,0.2657,0.1446,0.9111,0.9455,0.9247,0.9648,0.9705,0.0344,subsampled negatives
+AMC,145,395,0.3275,0.2685,0.4951,0.5586,0.5378,0.5876,0.6904,0.0635,subsampled negatives
+SXT,142,375,0.2999,0.2747,0.8022,0.8182,0.807,0.836,0.9026,0.016,subsampled negatives
+GEN,38,876,0.146,0.0416,0.2498,0.4699,0.4059,0.5282,0.7325,0.2201,subsampled negatives
+CTX,71,737,0.1763,0.0879,0.6439,0.7496,0.7127,0.7879,0.8867,0.1057,subsampled negatives
+CAZ,43,869,0.153,0.0471,0.4877,0.6368,0.5926,0.6741,0.777,0.1491,subsampled negatives
